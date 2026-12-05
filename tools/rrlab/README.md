@@ -73,5 +73,9 @@ by hand.
   from Lua: access violation.
 - Teleporting back and forth over kilometres several times in a row: GPU crash.
 - A locked PC stalls the game thread (commands queue up until it's unlocked).
+- **A poll loop against a game someone is playing.** 2026-12-05: `do p_cnt.lua` every 5 s
+  for 9 minutes while Bon played ended in an access violation inside `UE4SS.dll` (the dump
+  held the poll that was about to run). Send single commands, and only when the player is
+  standing still and expects it.
 - Breaking a node from code (`UWEBreakableStatics:BreakBreakableNoAbility`, `OnBreak`)
   returns success but doesn't break it, so deposits need a real hit by a player.

@@ -23,8 +23,8 @@ Last updated: 2026-12-05
   coordinates as new actors (`-288026,348264` and `-288174,348290`). See "Open after
   Bon's test" below for the one that did not, and for the white icons.
 - **Still worth one real check:** Resonator a **Troilite Deposit** in the Tar Delta
-  (`Farmlands_DryPits`, deposit at -230991,370547,-43954). Bon closed the game before
-  that one; it is only tested with a simulated break.
+  (`Farmlands_DryPits`, deposit at -230991,370547,-43954). The game crashed before that
+  one (see below); it is only tested with a simulated break.
 - **Waiting on:** co-op reports on Tar Trek (asked Fe1eNinamu24 in the reply), and any
   sighting of a Rebar Clump.
 - **Command center is at `C:/Users/Bon/Dev/Bon-Dev-Hub`** (`../../Bon-Dev-Hub` from here,
@@ -57,7 +57,23 @@ Last updated: 2026-12-05
   standing / flagged actors of `LAB.AIMCLS` near the player, for a watcher loop.
 - **Game folder after the test:** saved menu settings back to Bon's original
   (`RespawnSeconds = 120`, byte-identical), `ue4ss/Mods/RRLab` removed, RR 2.2.0 and Lite
-  v0.3.2 untouched. Bon's character was left at WetPits (he closed the game himself).
+  v0.3.2 untouched. Bon's character was at WetPits when the game crashed.
+- **The game crashed at 10:40:27 during this test, and the test tool is the likely cause,
+  not RR.** `EXCEPTION_ACCESS_VIOLATION reading address 0x9`, 43 frames in `UE4SS.dll`
+  (a Lua call), crash folder `%LOCALAPPDATA%/Subnautica2/Saved/Crashes/UECC-Windows-A1C894B3...`.
+  The agent's `watch.sh` loop was still sending `do p_cnt.lua` to RRLab every 5 s while
+  Bon played (69 lab commands in 9 minutes). The last one in `UE4SS.log` is id 975200 at
+  10:40:22; the minidump holds the next one, `111100 do p_cnt.lua`, which never reached
+  the log. So the crash hit while RRLab was reading or running that poll. No symbols, so
+  the exact line is unknown (p_cnt reads `ResourceId`, `bHasBeenGathered`,
+  `bActorIsBeingDestroyed` on every resource actor; Bon had the PDA open and was
+  alt-tabbed, a leviathan had just streamed in). RR 2.2.0 logged nothing unusual in the
+  17 minutes the game was up. **Rule from now on: no poll loop against a game Bon is
+  playing; read the result once, after he says he is done.** RRLab is not in the package
+  and is gone from the game folder.
+- Two older crash folders from 09:44 and 09:46 today are from the main menu (27 s and
+  121 s after launch, Settings screen open), before any world was loaded. Not looked into
+  further; that is where the SN2-Mod-Settings session was testing Lite.
 
 ## 2.2.0 (Tar Trek support), released 2026-12-05
 
