@@ -1,6 +1,6 @@
 # Progress / Handoff
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Session close, 2026-12-05 (Claude, Windows)
 
@@ -11,9 +11,9 @@ Last updated: 2026-12-05
   the live page, tagged `v2.2.0`, updated the hub STATUS. After release Bon tested the
   Resonator himself: 2 of 3 Tar Graphene Deposits came back.
 - **Open, in order:**
-  1. SUB-5212: the third deposit that did not come back (same 1 m cell as its twin).
-     A lead only, not confirmed in code. **Bon has not said to fix it**; the agent asked
-     and the answer is still open. A fix means 2.2.1.
+  1. SUB-5212: the third deposit that did not come back. **Cause confirmed 2026-12-06**
+     (two same-class resources in one 1 m cell share a key). Bon said not to fix yet; a
+     fix means 2.2.1.
   2. Troilite Deposit in the Tar Delta: never broken with a real Resonator.
   3. Co-op on Tar Trek untested; Rebar Clump never seen in the world.
   4. SUB-4514 (scanner station) still In Progress, to re-check on Tar Trek.
@@ -21,6 +21,28 @@ Last updated: 2026-12-05
 - **Traps met today:** no poll loop against a game Bon is playing (crashed it at 10:40,
   see below); `git` and both repos are clean and pushed; the game folder is back to
   normal (120 s timer, no RRLab); the white Tar Graphene icon is the game's.
+
+## Nexus comments read 2026-12-06 (nothing answered; Bon posts replies himself)
+
+- **Fe1eNinamu24, 5 Dec 3:37PM, co-op test of 2.2 (host + one friend, lowest timer):**
+  - Host: the new small and medium Tar Delta resources (Tar Graphene, Lithium) respawn.
+  - Client: after picking one up it does **not** come back until the client leaves the
+    area and returns. Named: Tar Graphene, Atacamite, Troilite. The large deposits do
+    come back for the client without leaving. Titanium, Copper and the other old
+    resources are fine for both.
+  - Both: the "medium lithium deposits in the giant clam" do not respawn. That is
+    `BP_ResourceDeposit_LithiumPearl_ClamthuluOnly_C`, skipped on purpose since 2.0.
+  - Request: make **Collector Curios** respawn; all of them around the base vanished
+    though none was processed. Class unknown, not looked at.
+  - Agent's reading, **not tested** (needs two machines): the large deposits are new
+    actors the host spawns, which replicate; the small ones are restored in place by
+    `bringBack` (flag cleared and `OnRep_HasBeenGathered` called on the host only), and
+    the client may only learn of it when the actor replicates again. That does not
+    explain why Titanium and Copper pickups, restored the same way, work for the client.
+- **mrnewbieboob, 5 Dec 2:07PM:** "graphene isnt respawning for me", Refill on load is on.
+  Fe1eNinamu24 answered that it works for them and asked about UE4SS. No answer from Bon
+  yet. Could be the old UE4SS, the 150 m range, or a twin spot (above); unknown.
+- Bon's two replies and the sticky from 5 Dec are up as posted.
 
 ## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 
@@ -60,16 +82,35 @@ Last updated: 2026-12-05
   only `T_Resource_Placeholder_TarGraphene_Loose_Icon` for Tar Graphene (Quartz, Titanium,
   Troilite and the rest have their icon files). RR never touches items or icons. Bon asked
   only whether it is the game or the mod: **no fix wanted**.
-- **One Tar Graphene Deposit did not come back (cause NOT confirmed).** The deposit at
-  about (-288114,348220), 0.9 m from the one at (-288174,348290) and broken in the same
-  blast at 10:35:21, was still missing at 10:37:54 (30 s timer). Suspect: `keyOf` floors
-  coordinates to a 1 m grid, so two same-class resources in one cell share a key and are
-  tracked as one spot (x -2881.74 and -2881.14 both floor to -2882, y both 3482). Not
-  read through in `main.lua` yet, so treat it as a lead. `tools/rrlab/scripts/p_pairs.lua`
-  counts such twins: at WetPits 12 of 419 loaded resource actors share a cell with a
-  same-class twin (Quartz 5, Tar Graphene node 3, loose Lithium 2, Titanium 2), so if the
-  lead is right it is older than 2.2.0 and not Tar Trek only. Next: confirm in code, write
-  a failing test with two deposits 0.9 m apart, then decide on 2.2.1 with Bon.
+- **One Tar Graphene Deposit did not come back: cause CONFIRMED 2026-12-06, not fixed
+  (Bon: "find the cause first, do not fix yet").** Two resources of the same class inside
+  one 1 m cell share one key, and every table in the scan is keyed by it.
+  - The two deposits (`BP_ResourceDeposit_TarGraphene_ScanFilterTagged_C`, from the 10:35
+    log): A (-288114,348220,-43316) and B (-288174,348290,-43326), 0.93 m apart. `keyOf`
+    floors each coordinate / 100, so both give `...@-2882,3482,-434`.
+  - In `tick()`: `standing[key] = true` and `nearIntact[key] = {...}` (main.lua ~844-860)
+    hold one entry per key, so the twin processed last overwrites the other. `snapshot`,
+    `watched`, `pending` and `flagged` inherit that.
+  - Both broken together: one `pending[key]`, one spawn, at the last-processed twin's
+    position. Then `standing[key]` is true again and the other is never queued.
+  - Only one broken: `standing[key]` stays true because of the twin, so step 2
+    (`not standing[key]`) never queues it. It stays gone for as long as the twin stands.
+  - Loose pickups go the same way through `flagged[key]` (one husk per key, and a
+    standing twin blocks the queue), but the game respawns those by itself in time.
+  - **Reproduced with the real `main.lua` in the mock harness** (scratch copy, nothing
+    committed): same cell + both broken gives spawns A=0 B=1, exactly what happened in
+    game; same cell + only one broken gives 0 spawns; the control with A moved 1 m (other
+    cell) passes both ways. The 103 shipped tests still pass, none covers twins.
+  - **Size:** at WetPits 12 of 419 loaded resource actors (2.9%) have a same-class twin
+    in their cell (Quartz 5, Tar Graphene node 3, loose Lithium 2, Titanium 2). The code
+    is from 2.0, so every version has it; Tar Trek only made it visible because Tar
+    Graphene deposits stand in tight clusters.
+  - **Fix ideas, none chosen:** (a) when a key is already taken in this scan by an actor
+    more than a few cm away, give the second one a suffixed key (`key#2`, ordered by
+    position so it is stable between scans); (b) a finer grid, which only makes twins
+    rarer and moves more spots onto a cell edge. A fix needs a test like the repro
+    (two `addNode` of one class at the coordinates above, `removeNode` both, expect a
+    spawn at each X), then 2.2.1. Card: SUB-5212.
 - **How RRLab got into Bon's already running game:** RR `load()`s
   `ue4ss/Mods/SN2ModSettings/saved/ResourceRespawn.lua` every 20 s, so one temporary line
   in that file that `dofile`s RRLab's `main.lua` starts the lab without a restart (remove
