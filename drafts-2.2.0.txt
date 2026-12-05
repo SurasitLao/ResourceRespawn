@@ -17,7 +17,8 @@ sha256: b7494edb611ef0dcbdca15ab923b430d545572dddf43feb52ae1ccfe683414f6
 5. Logs > Changelog > เวอร์ชัน 2.2.0: วางข้อความ [C] (บรรทัดละ 1 ข้อ Nexus ใส่จุดให้เอง)
 6. Posts: โพสต์ [D] แล้ว pin แทนโพสต์ "v2.1.1 is out!"
 7. ตอบคอมเมนต์ที่ถามเรื่องเวอร์ชันใหม่ด้วย [E]
-8. บอก agent ว่าขึ้นแล้ว: agent จะ tag v2.2.0, อัปเดต AGENTS.md / STATUS.md ที่ Bon-Dev-Hub, ลบไฟล์นี้
+8. Images: อัปโหลดรูปในโฟลเดอร์ nexus-images/ (6 รูป) ใส่คำบรรยายตาม [F]
+9. บอก agent ว่าขึ้นแล้ว: agent จะ tag v2.2.0, อัปเดต AGENTS.md / STATUS.md ที่ Bon-Dev-Hub, ลบไฟล์นี้
 
 
 [A] File description
@@ -64,3 +65,15 @@ Yes! Two things:
 2. Grab Resource Respawn 2.2, out now. 2.1.1 still works on Tar Trek for the old resources, but 2.2 adds Tar Graphene, the new Troilite Deposits in the Tar Delta and loose Lithium.
 
 Tested on 0.2.0.1. Tell me if anything acts up. ♥
+
+
+[F] Image captions (โฟลเดอร์ nexus-images/, ถ่ายจากเกม 0.2.0.1 โหมด Creative ด้วยมอด 2.2.0)
+-----------------------------------------------------------------------------------
+01-tar-graphene-deposit.jpg            Tar Graphene Deposit in the Tar Delta. New in 2.2: it respawns.
+02-tar-graphene-nodes-on-great-jaw.jpg Tar Graphene nodes growing on a Great Jaw.
+03-tar-graphene-node-before.jpg        A Tar Graphene Node before breaking it.
+04-tar-graphene-node-broken.jpg        Broken. The spot is empty.
+05-tar-graphene-node-respawned.jpg     Back again, same spot (30s test timer).
+06-troilite-deposit-tar-delta.jpg      The Tar Delta's new Troilite Deposit, covered by the Troilite toggle in 2.2.
+
+ไม่มีรูป Tar Graphene ชิ้นเล็ก (ถ่ายแล้วมืดเกินไป) และไม่มีรูป Rebar Clump (ยังหาในเกมไม่เจอ)

@@ -41,6 +41,22 @@ Last updated: 2026-12-05
 - **Every resource class seen on the Tar Delta tour (37)** is listed in section 18 of
   `tests/harness.lua` or matched by an older substring. Unsupported on purpose:
   `BP_CherimoyaRotsac_Cage_C` (fruit), `BP_ResourceDeposit_LithiumPearl_ClamthuluOnly_C`.
+- **Performance, measured in game 2026-12-05** (`Dev.Profile`, Creative world at the
+  lifepod, 1236 resource actors loaded, cache warm, hot-reloading each version at the same
+  spot): 2.1.1 = find 1.0 ms + loop 24.2 ms (avg 25.5, max 27 ms per scan); 2.2.0 = find
+  1.3 ms + loop 24.1 ms (avg 25.9, max 28 ms). Same within the 1 ms clock resolution, so
+  the four extra substrings cost nothing measurable. One scan every 10 s at the default
+  120 s timer (every 5 s below ~50 s). **`FindAllOf` is no longer the cost:** about 1 ms
+  on UE4SS 4.0.0 (its object hash tables), against the 27-43 ms scan noted under
+  d7e7826d. What is left is RR's own per-node loop (~20 us per actor), so the v-next
+  idea below should target the loop, not the find.
+- **Nexus images:** `nexus-images/` holds 6 captures (Tar Graphene Deposit, nodes, a
+  before / broken / respawned sequence of one node, the Tar Delta Troilite Deposit) with
+  captions in `drafts-2.2.0.txt` [F]. Bon uploads them. No usable shot of loose Tar
+  Graphene (too dark) and none of Rebar Clump.
+- **Mod Settings Lite:** Bon has a prompt (given in chat 2026-12-05) to hand to the
+  `SN2-Mod-Settings` session after this release: test the menu on Tar Trek with RR 2.2.0's
+  21 toggles and update its docs for UE4SS 4.0.0.
 - **Game folder now:** UE4SS 4.0.0, RR 2.2.0 (= repo), saved menu settings back to 120 s,
   no RRLab. The Creative test world was never saved.
 

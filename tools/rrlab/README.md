@@ -54,6 +54,7 @@ by hand.
 | p_seen | every resource actor class seen so far this session, with one location each (run after each teleport) |
 | p_tool | list the toolbar and equip the tool whose class contains `LAB.TOOL` (number keys sent by computer-use never reach the game) |
 | p_break | **simulated** harvest for Resonator deposits: step 1 flags the actor gathered, step 2 (a scan later) destroys it. Tests RR's side only |
+| p_frame | stand `LAB.FRAME` (offset in cm) from the nearest `LAB.AIMCLS` and look at it, for screenshots (computer-use `zoom` on the game area with `save_to_disk`). Equip the Flashlight with `p_tool` and click once to light it |
 | p_look | turn the camera to the nearest standing resource of class `LAB.AIMCLS`, so a real LMB hit (computer-use `left_mouse_down`/`up`, no mouse move) breaks it |
 | p_sub2 / p_state | `UWEWorldPopSubsystem` maps: gather states, respawn timers, pending |
 | p_hist / p_dbg | loaded resource actors by class, and the nearest ones |
