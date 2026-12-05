@@ -47,6 +47,8 @@ Last updated: 2026-12-06
   Bon posts them himself; delete the file once they are up. They say the twin-deposit
   bug is found, promise no date, and ask Fe1eNinamu24 whether the host sees the client's
   pickup vanish and return.
+  Rewritten once at Bon's request to read like a person typed them: a few casual
+  sentences, no bullet lists. Use that style for comment replies from now on.
 
 ## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 

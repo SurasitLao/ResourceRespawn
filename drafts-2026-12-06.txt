@@ -1,32 +1,20 @@
 Reply drafts for the Nexus posts tab (mods/420), written 2026-12-06.
 Bon posts these himself. Delete this file once they are up.
 Nothing here promises a release date or a fix that has not been decided.
+Style: Bon asked for replies that read like a person typed them (short, no bullet lists).
 
 ==============================================================================
 1) Reply to Fe1eNinamu24 (comment of 05 Dec 2026, 3:37PM, the co-op test)
 ==============================================================================
 
-Thank you, this is exactly the co-op test I couldn't do myself, and it makes sense! Going through it:
+Thanks a lot for testing co-op, that helps a ton and it all made sense! I think the small pieces only get switched back on for the host, so your friend doesn't see them until the area reloads. That's just my guess for now, I still have to dig into it. Quick question: when your friend picks one up, does it come back on your screen after the timer?
 
-- Small and medium pieces not coming back for your friend: I think I know where to look. A large deposit is destroyed when it's mined, so the mod spawns a brand new one and the game sends that to everyone. The small pieces stay in the world after pickup, so the mod just switches them back on, and that happens on the host. My guess is your friend's game isn't told until it reloads the area, which fits "leave and come back". I haven't confirmed it yet, and I can't explain yet why Titanium and Copper behave.
-- One question that would help a lot: when your friend picks up one of those pieces, do YOU (the host) see it disappear, and then see it come back after the timer?
-- Lithium in the giant clam: that one is left out on purpose. It belongs to the Clamthulu, not to the normal resource spots, so I skipped it to be safe. I'll take another look at whether it can come back without side effects.
-- Collector Curios: the mod doesn't cover them yet, and I haven't looked at how the game handles them. The mod only touches the resources on its list, so it shouldn't be what made yours disappear. I've noted the request.
-
-I also found a bug of my own while testing: where two deposits of the same kind sit less than a metre apart, only one of them comes back. It's easy to run into with Tar Graphene because those grow in tight clusters. I know the cause now.
-
-Thanks again, your reports keep making this mod better. ♥
+The lithium in the giant clam is skipped on purpose since it belongs to the clam, but I'll have another look. Collector Curios aren't covered yet, noted! The mod doesn't touch them, so it shouldn't be why yours are gone.
 
 ==============================================================================
 2) Reply to mrnewbieboob (comment of 05 Dec 2026, 2:07PM, "graphene isnt respawning")
 ==============================================================================
 
-Thanks for the report! A few things to check first:
+Thanks for letting me know! First thing, are you on UE4SS 4.0.0? Tar Trek needs it. Also it only comes back after the timer (120s by default) and while you're within about 150m, refill on load is just for spots that were already empty when you loaded.
 
-- UE4SS must be 4.0.0 on Tar Trek. With the older build no mod loads at all.
-- Stay within about 150m of the spot. A node you mined comes back after the respawn timer (120s by default), not right away. "Refill on load" only speeds up spots that were already empty when you loaded the save.
-- In the settings, Tar Graphene has its own toggle now. It starts switched on.
-
-There is also one bug I found yesterday: where two Tar Graphene deposits sit less than a metre apart, only one of them comes back. Those grow in tight clusters, so you may simply have hit that. I know the cause now.
-
-If it still doesn't come back, could you tell me which kind it was (the big deposit you break with the Resonator, the small node, or the loose piece), and whether you play solo or joined a friend's game?
+I did find a bug though: when two graphene deposits sit right next to each other, only one comes back. You may have hit that one. Was it the big deposit, the small node or a loose piece?
