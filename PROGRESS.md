@@ -168,8 +168,9 @@ Last updated: 2026-12-05
 - **Command center:** `../Bon-Dev-Hub` (formerly Bon-Skill-Manager). Its STATUS.md has the
   2026-11-05 entry for both repos; its registry is `repos.personal.json`.
 - **Trussel:** every RR job is a card on KBEONN › Subnautica › Resource Respawn
-  (`da97e81a-1b9b-4401-bd15-2ee70c2f932d`), dated the day it's finished. SUB-4458..4512,
-  all Done. `delegate_task` / `report_step` get blocked by the permission classifier;
+  (`da97e81a-1b9b-4401-bd15-2ee70c2f932d`), dated the day it's finished. SUB-4458..4513
+  Done; the 2.2.0 work is SUB-5207..5210 (Done, 2026-12-05); SUB-4514 (scanner station)
+  is still In Progress and has a note to re-check it on Tar Trek. `delegate_task` / `report_step` get blocked by the permission classifier;
   create, comment, update and status changes work.
 
 ## Open items (no commitments)
