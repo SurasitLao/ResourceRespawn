@@ -34,10 +34,51 @@ Last updated: 2026-12-05
   (the two startup lines that were missing under d7e7826d now print), and
   `[SN2ModSettingsLite] v0.3.1 ready ... 1 mod(s): ResourceRespawn`. No Lua error at
   startup. Lite's settings page opened in the lobby without a crash.
+- **In-world test passed (2026-12-05 08:29-08:33, agent via computer-use + RRLab, game
+  0.2.0.1-141370, UE4SS 4.0.0, RR 2.1.1 unchanged, `Dev.Verbose` on and a 30 s timer in
+  the game copy only; both restored afterwards):**
+  - Loose pickup (real `PickupActor` on `BP_WorldPopSpawnedQuartz_C`): `queued ... back in
+    30s`, then `restored ... in place`; the piece stood at the same spot again.
+  - Deposit (real LMB hits on `BP_ResourceNode_Quartz_C`): `queued`, 30 s later `due:
+    spawning` + `respawned ... new addr`; the node was back on screen with its "Break
+    Quartz Crystal" prompt and broke again with real hits.
+  - Class names RR saw are the 2.1.1 ones (`BP_ResourceNode_*`, `BP_ResourceDeposit_*`,
+    `BP_WorldPopSpawned*`, `BP_WaterSlugWorldPopProxy_C`). No Lua error in the whole log.
+  - Not tested on Tar Trek: the other 15 resources in the world, Axum/Troilite
+    (Resonator), refill on load, co-op, long sessions.
+  - `savegame_8` now loads as the new-game intro (lifepod, empty hotbar); the game wrote
+    no save. All saves were copied first to
+    `%LOCALAPPDATA%\Subnautica2\Saved\SaveGames_backup_2026-12-05_preTarTrek`.
+  - RRLab was installed for the test and removed again; game copy of RR = repo.
+- **Resource survey on Tar Trek** (`p_das2`: 111 world-pop DAs with their actor classes;
+  November class dump in `ue4ss/CXXHeaderDump` for comparison):
+  - All 16 supported resources still map to classes RR's substrings match.
+  - **Tar Graphene (new):** `BP_ResourceDeposit_TarGraphene_C`, parent
+    `AUWEWorldPopResourceBaseActor` like every other deposit, so one RESOURCES line
+    (`sub = "targraphene"`) should cover it. Breakable + resonatable. Lives in the Tar
+    Delta (on Great Jaws and dead shells); patch notes say "Great Jaw resources respawn"
+    natively. Not in the world-pop DA list, so placed by PCG (`BP_PCG_TarGraphene`). Not
+    seen in the world yet: needs a trip to the Tar Delta (location unknown from the
+    lifepod; nothing with tar/greatjaw in the loaded actors there).
+  - **Rebar Clump (new):** `BP_ResourceDeposit_AxumRebar_C` (`DA_WPResource_AxumRebarClump_Large`,
+    resonatable). RR's `axum` substring already matches it, so today it respawns under
+    the **Axum Bacterial Culture** toggle. Give it its own entry (and make the Axum match
+    stricter) in the next version.
+  - **Methane Clathrate (new):** a carryable mega-resource (`AUWECarryableActor`) for the
+    new Resource Crusher, plus a pickup item. RR only scans
+    `UWEWorldPopResourceBaseActor`, so carryables are invisible to it (no risk of
+    respawning along a carry path). Out of scope unless asked.
+  - Also unsupported, existed before: Crab Feces, Acid Anemone, Necrolei Egg (native
+    respawn 500 s), loose Lithium (`BP_WorldPop2_LithiumLoose_C`, native 600 s).
+  - Patch notes worth knowing: "Scanner Station resource filters and pings are now
+    correct, including Axum Bioculture" (re-check the scanner item below), "Feedback
+    Resonator now destroys resource nodes".
+- **`NEXUS.txt` is now ahead of the live page** (Compatibility: works on Tar Trek 0.2.0.1;
+  Requirements: UE4SS 4.0.0 or newer). Bon pastes it and posts the reply; no upload needed.
 - **Next steps:**
   1. ~~Install UE4SS v4.0.0~~ done.
   2. ~~Launch, read `UE4SS.log`~~ done, startup is clean.
-  3. In-world test still to do: load `savegame_8`, check each resource class still exists (catalog probe), harvest
+  3. ~~In-world test~~ done for Quartz (above). Left from the original list: load `savegame_8`, check each resource class still exists (catalog probe), harvest
      and wait for a respawn. Tar Trek added a biome (Tar Delta): look for new resource
      node classes worth supporting.
   4. If RR works unchanged: update `NEXUS.txt` (requirement UE4SS 4.0.0, "works on Tar
@@ -148,8 +189,8 @@ Last updated: 2026-12-05
   enabled, 1 disabled (RR 1.0.0), 12 removed (empty leftover folders).
 - **README note out of date:** "the game never sets bHasBeenGathered on nodes the mod
   spawns" is false at least for Axum (the 2026-11-05 trace showed flags set).
-- **Startup log lines missing:** `ready v2.1.1` / `settings:` don't appear in UE4SS.log
-  even though the mod runs. Cosmetic; maybe UE4SS log timing.
+- ~~Startup log lines missing~~ fixed by UE4SS 4.0.0: `ready v2.1.1` / `settings:` print
+  again.
 - **Yield variance:** declined; the roll belongs to the game's blueprint.
 - **v-next idea:** hook the harvest event instead of polling `FindAllOf` (the 27-43ms scan).
 
@@ -207,8 +248,8 @@ that won't break, and Axum disappears after respawning (solo and co-op).
 - Game: `A:\SteamLibrary\steamapps\common\Subnautica2` (Steam app 1962700). Saves:
   `%LOCALAPPDATA%\Subnautica2\Saved\SaveGames`; `savegame_8` is the test save, standing
   next to an Axum at 481m.
-- UE4SS **d7e7826d** installed (GitHub "experimental" build, byte-identical to Nexus mods/36,
-  sha256 `342d893c…c2c0b`). Game copy of RR is normal (no TEST lines). The menu-saved
+- UE4SS **v4.0.0** installed since 2026-12-05 (see the Tar Trek section; before that
+  d7e7826d, GitHub "experimental" build, sha256 `342d893c…c2c0b`). Game copy of RR is normal (no TEST lines). The menu-saved
   `ue4ss/Mods/SN2ModSettings/saved/ResourceRespawn.lua` has RespawnSeconds = 120, and it
   overrides config.lua while it exists.
 - Python 3.12 at `C:\Users\Bon\AppData\Local\Programs\Python\Python312` (+ lupa, msgpack,

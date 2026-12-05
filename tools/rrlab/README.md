@@ -25,11 +25,21 @@ session before using the game, because it shares the folder.
   through `UWELobbyGameMode:LoadLocalGame`, skips the Pioneer screen with
   `WBP_CharacterSelectScreen_C:DevSelectCharacterAndCloseScreen`, then waits for a pawn.
 
+**Tar Trek (2026-12-05):** `p_pickchar` finds no `WBP_CharacterSelectScreen_C` any more, so
+`boot.sh` stops at the Pioneer screen. Click **Confirm** by hand (computer-use) and go on.
+Don't send other `lab.sh` commands while `boot.sh` is still running, they overwrite each
+other's `cmd.txt`. `savegame_8` (pre Tar Trek) loads as the new-game intro in the lifepod
+with nothing in the hotbar; `cm:God()` on `BP_SN2CheatManager_C` works there. A deposit
+test from that state: `p_tp` (TPCLS `ResourceNode_Quartz`), `p_look`, then 3-4 LMB hits
+by hand.
+
 ## Scripts
 
 | script | what it does |
 |---|---|
 | p_das | every `UWEWorldPopResourceDA` with its `TimeToRespawnSeconds` |
+| p_das2 | same, plus the display name and the actor class path (`KismetSystemLibrary:Conv_SoftClassReferenceToString`, works on UE4SS 4.0.0) |
+| p_look | turn the camera to the nearest standing resource of class `LAB.AIMCLS`, so a real LMB hit (computer-use `left_mouse_down`/`up`, no mouse move) breaks it |
 | p_sub2 / p_state | `UWEWorldPopSubsystem` maps: gather states, respawn timers, pending |
 | p_hist / p_dbg | loaded resource actors by class, and the nearest ones |
 | p_tp / p_go | teleport next to the nearest resource (`LAB.TPCLS`) / to `LAB.GO` |
