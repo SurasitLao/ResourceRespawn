@@ -52,6 +52,26 @@ Last updated: 2026-12-06
 - **Game folder now:** RR **2.2.1** is deployed in Bon's game (not the released 2.2.0),
   Verbose off, 120 s timer, no RRLab. No save file was written by the test.
 
+## Co-op client lead (SUB-5215), looked up 2026-12-06, nothing changed
+
+Bon asked whether anything else should go into 2.2.1 so he uploads once. The only
+candidate that is a real user report against 2.2 is this one.
+
+- From `ue4ss/CXXHeaderDump/UWEWorldPopulation2.hpp` (dump of 2026-11-05, before Tar
+  Trek): `AUWEWorldPopResourceBaseActor` has `bHasBeenGathered`, `OnRep_HasBeenGathered()`
+  and `OnHasBeenGathered()`, and **no function that un-gathers a resource**. The mod's
+  `bringBack` writes the flag through reflection and calls the OnRep on the host only.
+- `AActor` exposes `FlushNetDormancy()` and `ForceNetUpdate()` (`Engine.hpp`), both
+  callable from Lua.
+- **Idea, untested:** call both on the actor right after `bringBack` clears the flag. If
+  the pickups are net-dormant, that is what makes the host send the change. Solo it
+  should do nothing. Check first in game what `NetDormancy` these actors have (one
+  machine is enough for that); whether a client then sees the piece needs two machines,
+  so it would ship as "please test" for Fe1eNinamu24.
+- **Fallback if that does nothing:** with a client connected, treat loose pickups like
+  deposits (destroy the husk, spawn a new actor). Fe1eNinamu24 confirmed spawned deposits
+  do reach the client. Bigger change, more risk.
+
 ## Session close, 2026-12-05 (Claude, Windows)
 
 - **Done, and why:** a Nexus user asked whether the mod works on Tar Trek. Found that
