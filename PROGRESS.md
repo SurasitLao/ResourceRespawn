@@ -72,6 +72,19 @@ candidate that is a real user report against 2.2 is this one.
   deposits (destroy the husk, spawn a new actor). Fe1eNinamu24 confirmed spawned deposits
   do reach the client. Bigger change, more risk.
 
+## Collector Curios (Fe1eNinamu24's request), looked up 2026-12-06, NOT done
+
+- Bon asked whether this was done: no. Only the game's file list was read.
+- It is `Blueprints/Resources/MegaResources/BP_CollectorCurio` (new in Tar Trek, not in
+  the 2026-11-05 header dump): a **"Mega Resource"**, the carryable kind, next to
+  `BP_Mega_Methane_Clathrate` and `BP_CausticLyeSac`. It has an ItemType under
+  `Resource/Mega/`, scan data, a story goal and `DA_Rock_Curio_CrushableData`.
+- **None of the 111 `DA_WPResource*` assets mentions it**, so it is most likely not a
+  `UWEWorldPopResourceBaseActor` and the mod's scan never sees it. The other mega
+  resources ship a `*Spawner` blueprint; the Curio has none in the list.
+- So this is a new feature, not a toggle: find one in the world, read its class chain
+  and how it is placed, then decide. Never seen on the Tar Delta tour. Not for 2.2.1.
+
 ## Session close, 2026-12-05 (Claude, Windows)
 
 - **Done, and why:** a Nexus user asked whether the mod works on Tar Trek. Found that
