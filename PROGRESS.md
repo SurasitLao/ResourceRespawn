@@ -2,6 +2,26 @@
 
 Last updated: 2026-12-05
 
+## Session close, 2026-12-05 (Claude, Windows)
+
+- **Done, and why:** a Nexus user asked whether the mod works on Tar Trek. Found that
+  the old UE4SS does not start on it, installed UE4SS 4.0.0, built and tested 2.2.0 (Tar
+  Graphene, Tar Delta Troilite Deposit, loose Lithium, Rebar Clump toggle), measured scan
+  time (same as 2.1.1), made 6 page images, Bon released it at 10:18, the agent checked
+  the live page, tagged `v2.2.0`, updated the hub STATUS. After release Bon tested the
+  Resonator himself: 2 of 3 Tar Graphene Deposits came back.
+- **Open, in order:**
+  1. SUB-5212: the third deposit that did not come back (same 1 m cell as its twin).
+     A lead only, not confirmed in code. **Bon has not said to fix it**; the agent asked
+     and the answer is still open. A fix means 2.2.1.
+  2. Troilite Deposit in the Tar Delta: never broken with a real Resonator.
+  3. Co-op on Tar Trek untested; Rebar Clump never seen in the world.
+  4. SUB-4514 (scanner station) still In Progress, to re-check on Tar Trek.
+  5. Mod Settings Lite on Tar Trek belongs to its own session (Bon has the prompt).
+- **Traps met today:** no poll loop against a game Bon is playing (crashed it at 10:40,
+  see below); `git` and both repos are clean and pushed; the game folder is back to
+  normal (120 s timer, no RRLab); the white Tar Graphene icon is the game's.
+
 ## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 
 - **Released:** v2.2.0 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
@@ -214,11 +234,13 @@ Last updated: 2026-12-05
   [mods/523](https://www.nexusmods.com/subnautica2/mods/523), now v0.3.1 (2026-11-11). RR works with it
   unchanged: its compat folder `ue4ss/Mods/SN2ModSettings/enabled.txt` triggers
   `writeRegistration`. Its own repo and session own its progress.
-- **Command center:** `../Bon-Dev-Hub` (formerly Bon-Skill-Manager). Its STATUS.md has the
+- **Command center:** `../../Bon-Dev-Hub` (formerly Bon-Skill-Manager). Its STATUS.md has the
   2026-11-05 entry for both repos; its registry is `repos.personal.json`.
 - **Trussel:** every RR job is a card on KBEONN › Subnautica › Resource Respawn
   (`da97e81a-1b9b-4401-bd15-2ee70c2f932d`), dated the day it's finished. SUB-4458..4513
-  Done; the 2.2.0 work is SUB-5207..5210 (Done, 2026-12-05); SUB-4514 (scanner station)
+  Done; the 2.2.0 work is SUB-5207..5210 (Done, 2026-12-05); SUB-5211 = Bon's Resonator
+  test, icon and crash findings (Done); **SUB-5212 = the deposit that did not come back
+  (To Do)**; SUB-4514 (scanner station)
   is still In Progress and has a note to re-check it on Tar Trek. `delegate_task` / `report_step` get blocked by the permission classifier;
   create, comment, update and status changes work.
 
