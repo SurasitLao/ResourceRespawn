@@ -61,6 +61,8 @@ by hand.
 | p_tp / p_go | teleport next to the nearest resource (`LAB.TPCLS`) / to `LAB.GO` |
 | p_pick / p_pick2 | real pickup via `UWEInventoryRouterComponent:PickupActor` (loose items only) |
 | p_setresp / p_setall | set native respawn time on matching DAs |
+| p_cnt | one line: standing / flagged actors of class `LAB.AIMCLS` within `LAB.CNTR` m of the player, for a watcher loop |
+| p_pairs | same-class resource actors that share RR's 1 m spot cell (`keyOf`), per class |
 | p_snap / p_diff / p_watch2 | snapshot nearby spots, then show what changed / watch one id |
 | p_station | scanner stations in the world and the filter assets |
 

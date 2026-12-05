@@ -18,13 +18,46 @@ Last updated: 2026-12-05
   requirement on the public page (Bon's screenshot showed UE4SS SN2, min 4.0.0, max
   Latest).
 - **`NEXUS.txt` mirrors the live description again.**
-- **Worth one real check by Bon:** Resonator a Tar Graphene Deposit and a Troilite Deposit
-  in the Tar Delta (Creative) and watch them come back; those two were only tested with a
-  simulated break.
+- **Bon's real Resonator test, 2026-12-05 10:35 (his own world, `Sargas_WetPits`, 30 s
+  timer, RR 2.2.0):** two Tar Graphene Deposits he blasted came back at the same
+  coordinates as new actors (`-288026,348264` and `-288174,348290`). See "Open after
+  Bon's test" below for the one that did not, and for the white icons.
+- **Still worth one real check:** Resonator a **Troilite Deposit** in the Tar Delta
+  (`Farmlands_DryPits`, deposit at -230991,370547,-43954). Bon closed the game before
+  that one; it is only tested with a simulated break.
 - **Waiting on:** co-op reports on Tar Trek (asked Fe1eNinamu24 in the reply), and any
   sighting of a Rebar Clump.
 - **Command center is at `C:/Users/Bon/Dev/Bon-Dev-Hub`** (`../../Bon-Dev-Hub` from here,
   not `../`). Its STATUS.md has the 2026-12-05 entry.
+
+## Open after Bon's test (2026-12-05), nothing changed in the mod yet
+
+- **White squares instead of the Tar Graphene icon = the game, not the mod.** Bon saw
+  white boxes when the pieces fly to the player and in the inventory grid. The game log
+  (`%LOCALAPPDATA%/Subnautica2/Saved/Logs/Subnautica2.log`) has `LoadPackage: SkipPackage:
+  /Game/Utility/Editor/IconBaker/IconTextures/IconBaker_Resources/T_Resource_TarGraphene_01a_Icon
+  ... does not exist on disk` at the first pickup, and `Manifest_UFSFiles_Win64.txt` ships
+  only `T_Resource_Placeholder_TarGraphene_Loose_Icon` for Tar Graphene (Quartz, Titanium,
+  Troilite and the rest have their icon files). RR never touches items or icons. Bon asked
+  only whether it is the game or the mod: **no fix wanted**.
+- **One Tar Graphene Deposit did not come back (cause NOT confirmed).** The deposit at
+  about (-288114,348220), 0.9 m from the one at (-288174,348290) and broken in the same
+  blast at 10:35:21, was still missing at 10:37:54 (30 s timer). Suspect: `keyOf` floors
+  coordinates to a 1 m grid, so two same-class resources in one cell share a key and are
+  tracked as one spot (x -2881.74 and -2881.14 both floor to -2882, y both 3482). Not
+  read through in `main.lua` yet, so treat it as a lead. `tools/rrlab/scripts/p_pairs.lua`
+  counts such twins: at WetPits 12 of 419 loaded resource actors share a cell with a
+  same-class twin (Quartz 5, Tar Graphene node 3, loose Lithium 2, Titanium 2), so if the
+  lead is right it is older than 2.2.0 and not Tar Trek only. Next: confirm in code, write
+  a failing test with two deposits 0.9 m apart, then decide on 2.2.1 with Bon.
+- **How RRLab got into Bon's already running game:** RR `load()`s
+  `ue4ss/Mods/SN2ModSettings/saved/ResourceRespawn.lua` every 20 s, so one temporary line
+  in that file that `dofile`s RRLab's `main.lua` starts the lab without a restart (remove
+  the line right after). Dev trick only. New lab script `p_cnt.lua` = one-line count of
+  standing / flagged actors of `LAB.AIMCLS` near the player, for a watcher loop.
+- **Game folder after the test:** saved menu settings back to Bon's original
+  (`RespawnSeconds = 120`, byte-identical), `ue4ss/Mods/RRLab` removed, RR 2.2.0 and Lite
+  v0.3.2 untouched. Bon's character was left at WetPits (he closed the game himself).
 
 ## 2.2.0 (Tar Trek support), released 2026-12-05
 
