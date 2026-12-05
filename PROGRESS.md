@@ -24,11 +24,20 @@ Last updated: 2026-12-05
   4.0.0 deprecates `LoopAsync` (main.lua:1130) but it still works.
 - **Tests:** `tests/run.py` RESULT: OK on 2026-12-05. lupa was missing from Python 3.12
   and was reinstalled with `pip install --user lupa`.
+- **UE4SS v4.0.0 installed 2026-12-05 08:17 and it works on this build.** Zip from GitHub
+  (sha256 `251ad0d1…81e45`, matches the release digest), copied over the old install;
+  `UE4SS-settings.ini` replaced (the old one had no custom values). Old install backed up
+  to `A:\SteamLibrary\steamapps\common\Subnautica2_ue4ss_backup_d7e7826d_2026-12-05`
+  (38 MB; delete once Tar Trek support is released). Launch at 08:18: `PS scan successful`
+  on attempt 1, log shows `UE4SS - v4.0.0 - Git SHA #30afe5ff`, then
+  `[ResourceRespawn] ready v2.1.1` + `settings: enabled=true respawn=120s resources=16`
+  (the two startup lines that were missing under d7e7826d now print), and
+  `[SN2ModSettingsLite] v0.3.1 ready ... 1 mod(s): ResourceRespawn`. No Lua error at
+  startup. Lite's settings page opened in the lobby without a crash.
 - **Next steps:**
-  1. Bon closes the game. Back up `Win64/ue4ss` + `dwmapi.dll`, install UE4SS v4.0.0
-     (keep `Mods/ResourceRespawn`, `SN2ModSettings*`, `mods.txt`).
-  2. Launch, read `UE4SS.log`: scan passes? RR starts? any Lua error?
-  3. Load `savegame_8`, check each resource class still exists (catalog probe), harvest
+  1. ~~Install UE4SS v4.0.0~~ done.
+  2. ~~Launch, read `UE4SS.log`~~ done, startup is clean.
+  3. In-world test still to do: load `savegame_8`, check each resource class still exists (catalog probe), harvest
      and wait for a respawn. Tar Trek added a biome (Tar Delta): look for new resource
      node classes worth supporting.
   4. If RR works unchanged: update `NEXUS.txt` (requirement UE4SS 4.0.0, "works on Tar
