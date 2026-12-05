@@ -43,6 +43,10 @@ Last updated: 2026-12-06
   Fe1eNinamu24 answered that it works for them and asked about UE4SS. No answer from Bon
   yet. Could be the old UE4SS, the 150 m range, or a twin spot (above); unknown.
 - Bon's two replies and the sticky from 5 Dec are up as posted.
+- **Reply drafts for both comments are in `drafts-2026-12-06.txt`** (repo root, committed).
+  Bon posts them himself; delete the file once they are up. They say the twin-deposit
+  bug is found, promise no date, and ask Fe1eNinamu24 whether the host sees the client's
+  pickup vanish and return.
 
 ## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 
