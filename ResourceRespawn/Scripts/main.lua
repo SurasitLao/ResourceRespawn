@@ -520,10 +520,28 @@ end
 
 -- Cheap path for node types the game leaves alive after harvest (loose pickups, slugs):
 -- just clear the flag in place. The actor here always comes from the current scan.
+--
+-- Co-op (2.2.1): Fe1eNinamu24 reported that a piece restored this way came back on the
+-- host's screen but not on a friend's until the friend left the area and returned, while
+-- deposits (new actors, which the engine sends to everyone) were fine. The flag is
+-- written here through reflection, so nothing tells the engine to send the change; an
+-- actor it has put to sleep for the network (dormant) is only sent again when it wakes.
+-- FlushNetDormancy wakes it and ForceNetUpdate asks for it to be sent now. Epic's rule is
+-- to flush BEFORE changing a replicated value, so it is called on both sides of the
+-- change. Solo there is no network and both do nothing.
+-- NOT verified with a second player: it could only be tested solo on one machine.
+-- Returns whether the two calls went through, for the Verbose log.
+local function rawFlushNet(a) a:FlushNetDormancy() end
+local function rawForceNet(a) a:ForceNetUpdate() end
+
 local function bringBack(a)
+    pcall(rawFlushNet, a)
     newGuid(a)
     pcall(function() a.bHasBeenGathered = false end)
     pcall(function() a:OnRep_HasBeenGathered() end)
+    local okFlush = pcall(rawFlushNet, a)
+    local okForce = pcall(rawForceNet, a)
+    return okFlush, okForce
 end
 
 -- Spawn a brand-new node. Deferred spawning via UGameplayStatics is the only respawn
@@ -1141,10 +1159,11 @@ local function tick()
                 if cfg.Verbose then log("skipped " .. e.cn .. " — a node is already there") end
             elseif not e.static and flagged[key] then
                 -- Alive, just flagged: clearing the flag is enough, and cheaper.
-                pcall(bringBack, flagged[key])
+                local _, okFlush, okForce = pcall(bringBack, flagged[key])
                 if cfg.Verbose then
-                    log(string.format("restored %s in place addr=%s", e.cn,
-                        tostring(try(rawAddr, flagged[key]))))
+                    log(string.format("restored %s in place addr=%s (sent to other players: flush=%s force=%s)",
+                        e.cn, tostring(try(rawAddr, flagged[key])),
+                        tostring(okFlush), tostring(okForce)))
                 end
             elseif spawnBudget > 0 then
                 spawnBudget = spawnBudget - 1

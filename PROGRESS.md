@@ -21,7 +21,8 @@ Last updated: 2026-12-06
   loaded resources around WetPits and the start area): same-class pairs under 2 m are
   4 at exactly 0 cm, none between 1 and 30 cm, 53 between 30 cm and 1 m, 112 between 1
   and 2 m. Closest distinct pair: 30.7 cm (loose Titanium).
-- **Tests: 113** (75 main, 35 catalog, 3 config), `RESULT: OK`. New section 19, 9 checks:
+- **Tests: 119** (81 main, 35 catalog, 3 config), `RESULT: OK`. Section 20 (6 checks) is
+  the co-op change below. New section 19, 9 checks:
   both twins broken, nothing stacked afterwards, only A, only B, long absence + reversed
   actor order, queued twin through a long absence, second twin seen breaking from 100 m,
   two loose pickups, husk under a standing node. 2.2.0's `main.lua` fails 6 of them.
@@ -44,13 +45,34 @@ Last updated: 2026-12-06
 - **Known and left alone:** two actors of one class at the exact same position (4 loose
   Quartz pairs at the start area) are still one spot, as before. Loose pickups respawn
   natively, so only one of such a stack is restored by the mod.
-- **Release kit:** `ResourceRespawn-2.2.1.zip` in the repo root (git-ignored, 23,361
-  bytes, sha256 `12cfcfd5...519886`), `CHANGELOG.md` 2.2.1, `NEXUS.txt` with a "What's
+- **Release kit:** `ResourceRespawn-2.2.1.zip` in the repo root (git-ignored, 23,788
+  bytes, sha256 `4965f772...066220`, rebuilt after the co-op change), `CHANGELOG.md` 2.2.1, `NEXUS.txt` with a "What's
   new in 2.2.1" block, `drafts-2.2.1.txt` (upload fields, changelog lines, two replies,
   a sticky line). **After Bon uploads:** check the live page, tag `v2.2.1`, AGENTS.md
   "v2.2.0" to "v2.2.1", hub STATUS entry, delete `drafts-2.2.1.txt`, close SUB-5212.
 - **Game folder now:** RR **2.2.1** is deployed in Bon's game (not the released 2.2.0),
-  Verbose off, 120 s timer, no RRLab. No save file was written by the test.
+  Verbose off, 120 s timer, no RRLab. No save file was written by the tests.
+- **Also in 2.2.1: the co-op change (Bon: "put it in, and test it", 2026-12-06).**
+  `bringBack` (in-place restore of loose pickups and slugs) now calls
+  `FlushNetDormancy()` before the flag is cleared, and `FlushNetDormancy()` +
+  `ForceNetUpdate()` after it. All pcall'ed; the Verbose line shows
+  `(sent to other players: flush=true force=true)`.
+  - **Why this is the likely cause** (read in game with `p_net.lua` / `p_near.lua`):
+    every resource class, old and new, has `NetDormancy = 4` (DORM_Initial) and
+    `bReplicates = true`. The game's own pickup takes the actor from 4 to 2
+    (DORM_DormantAll) the moment it is gathered, so the game wakes the actor when it
+    changes the flag. The mod wrote the flag through reflection and never woke it, so a
+    client only got the new state when the actor was sent afresh (leave and come back).
+    Fe1eNinamu24 confirmed the host does see the piece come back.
+  - **Tested solo, real pickups (`PickupActor`), new Creative world, 30 s timer:**
+    loose Titanium twice in a row on the same piece, loose Tar Graphene, loose Atacamite.
+    Each: queued, restored in place, pickable again, `flush=true force=true`, no error,
+    no crash.
+  - **NOT tested: a second player.** Whether the friend now sees the piece needs two
+    machines. The changelog says so and asks for reports; the reply draft asks
+    Fe1eNinamu24 to try it. It does not explain why they saw Titanium and Copper work
+    for the friend before (same dormancy as the new classes).
+  - If it does not help: the fallback is in the "Co-op client lead" section below.
 
 ## Co-op client lead (SUB-5215), looked up 2026-12-06, nothing changed
 
@@ -63,7 +85,7 @@ candidate that is a real user report against 2.2 is this one.
   `bringBack` writes the flag through reflection and calls the OnRep on the host only.
 - `AActor` exposes `FlushNetDormancy()` and `ForceNetUpdate()` (`Engine.hpp`), both
   callable from Lua.
-- **Idea, untested:** call both on the actor right after `bringBack` clears the flag. If
+- **Done in 2.2.1 (see the top section), tested solo only.** The idea was: call both on the actor right after `bringBack` clears the flag. If
   the pickups are net-dormant, that is what makes the host send the change. Solo it
   should do nothing. Check first in game what `NetDormancy` these actors have (one
   machine is enough for that); whether a client then sees the piece needs two machines,

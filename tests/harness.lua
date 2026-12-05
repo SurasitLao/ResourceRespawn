@@ -74,6 +74,10 @@ local function makeActor(name, x, y, z, gathered, scale)
         GetClass            = function() return cls end,
         IsValid             = function() return a.__alive end,
         OnRep_HasBeenGathered = function() bump("OnRep") end,
+        -- The order of these against the flag is what section 20 checks.
+        FlushNetDormancy    = function() bump("FlushNet") a.__flushSaw[#a.__flushSaw + 1] = a.bHasBeenGathered end,
+        ForceNetUpdate      = function() bump("ForceNet") a.__forceSaw = a.bHasBeenGathered end,
+        __flushSaw = {},
         K2_DestroyActor     = function() a.__alive = false bump("Destroy") end,
     }
     return a
@@ -1072,6 +1076,68 @@ CLOCK.t = CLOCK.t + 400
 tick(8)
 check("a husk under a standing node at the same position is not a second spot",
       spawnsAt(1500) - hx0 == 0, (spawnsAt(1500) - hx0) .. " spawns")
+
+--------------------------------------------------------------------------------
+-- 20. A pickup restored in place is pushed to the other players (co-op)
+--------------------------------------------------------------------------------
+-- Fe1eNinamu24, 2026-12-05/06: small pieces picked up by a friend came back on the host's
+-- screen but not on the friend's. The flag is written through reflection, so the mod now
+-- wakes the actor for the network around the change. Only the calls and their order can
+-- be checked here; whether a client then sees the piece needs two machines.
+section("20. co-op: a restored pickup is sent to the other players")
+
+quiesce()
+world.nodes  = {}
+world.player = { X = 0, Y = 0, Z = 0 }
+local n20 = addNode("BP_WorldPopSpawnedTitanium", 900, 0, 0, false)
+tick(2)
+n20.bHasBeenGathered = true
+tick(2)
+reset()
+n20.__flushSaw = {}
+CLOCK.t = CLOCK.t + 400
+tick(4)
+check("the pickup is restored", n20.bHasBeenGathered == false, "still gathered")
+check("the actor is woken for the network before AND after the flag changes",
+      #n20.__flushSaw == 2 and n20.__flushSaw[1] == true and n20.__flushSaw[2] == false,
+      string.format("%d flushes, flag seen: %s / %s", #n20.__flushSaw,
+          tostring(n20.__flushSaw[1]), tostring(n20.__flushSaw[2])))
+check("a send is forced once, after the flag is cleared",
+      got("ForceNet") == 1 and n20.__forceSaw == false,
+      got("ForceNet") .. " calls, flag seen: " .. tostring(n20.__forceSaw))
+
+reset()
+tick(6)
+check("an intact pickup is left alone on later scans",
+      got("FlushNet") == 0 and got("ForceNet") == 0,
+      got("FlushNet") .. " flushes, " .. got("ForceNet") .. " forced sends")
+
+-- An actor without those two functions (another game build) must still be restored.
+local m20 = addNode("BP_WorldPopSpawnedCopper", 950, 300, 0, false)
+m20.FlushNetDormancy = nil
+m20.ForceNetUpdate   = nil
+tick(2)
+m20.bHasBeenGathered = true
+tick(2)
+CLOCK.t = CLOCK.t + 400
+tick(4)
+check("a pickup without the network calls is still restored",
+      m20.bHasBeenGathered == false, "still gathered")
+
+-- A deposit is a new actor, which the engine sends by itself: no extra calls for it.
+quiesce()
+world.nodes  = {}
+world.player = { X = 0, Y = 0, Z = 0 }
+local d20 = addNode("BP_ResourceDeposit_Copper", 1300, 0, 0, false)
+tick(2)
+removeNode(d20)
+tick(2)
+reset()
+CLOCK.t = CLOCK.t + 400
+tick(4)
+check("a respawned deposit does not use them",
+      got("BeginSpawn") == 1 and got("FlushNet") == 0 and got("ForceNet") == 0,
+      got("BeginSpawn") .. " spawns, " .. got("FlushNet") .. " flushes")
 
 --------------------------------------------------------------------------------
 section("summary")

@@ -12,6 +12,7 @@ Everything is configurable [b]in-game[/b] with [url=https://www.nexusmods.com/su
 [list]
 [*][b]Fixed: neighbours that share a spot.[/b] When two resources of the same kind sat less than a metre apart, only one of them came back. You'd notice it most with Tar Graphene Deposits, which grow in tight clusters. Now each one respawns on its own.[/*]
 [*][b]Fixed: mining just one of such a pair.[/b] It never came back while its neighbour was still standing.[/*]
+[*][b]Co-op: small pieces should now show up for your friends right away.[/b] Before, a friend only saw a respawned piece after leaving the area and coming back, while the host saw it at once. I could only test this solo, so please tell me how it behaves in your co-op game. (Thanks Fe1eNinamu24 for the report!)[/*]
 [/list]
 
 [size=4][color=#FF4D6D][b]♥ What's new in 2.2[/b][/color][/size]

@@ -7,6 +7,9 @@
   clusters, but it could happen with any resource
 - Fixed: if you mined only one of such a pair, it never came back while its neighbour
   was still standing
+- Co-op: small pieces that respawn should now show up for your friends right away. Before,
+  a friend only saw them again after leaving the area and coming back. I could only test
+  this solo, so reports from co-op games are welcome (thanks Fe1eNinamu24 for the report)
 
 ## 2.2.0
 
