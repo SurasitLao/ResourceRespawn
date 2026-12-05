@@ -281,7 +281,8 @@ Last updated: 2026-12-06
   (`da97e81a-1b9b-4401-bd15-2ee70c2f932d`), dated the day it's finished. SUB-4458..4513
   Done; the 2.2.0 work is SUB-5207..5210 (Done, 2026-12-05); SUB-5211 = Bon's Resonator
   test, icon and crash findings (Done); **SUB-5212 = the deposit that did not come back
-  (To Do)**; SUB-4514 (scanner station)
+  (To Do, cause confirmed)**; **SUB-5215 = Fe1eNinamu24's co-op report on Tar Trek and the
+  Collector Curios request (To Do)**; SUB-4514 (scanner station)
   is still In Progress and has a note to re-check it on Tar Trek. `delegate_task` / `report_step` get blocked by the permission classifier;
   create, comment, update and status changes work.
 
