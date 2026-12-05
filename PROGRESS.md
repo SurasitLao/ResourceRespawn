@@ -1,8 +1,40 @@
 # Progress / Handoff
 
-Last updated: 2026-11-05
+Last updated: 2026-12-05
 
-## Current state: v2.1.1 LIVE on Nexus; scanner-station investigation done, v3 design awaiting Bon
+## Current state: v2.1.1 LIVE on Nexus; game updated to Tar Trek, compatibility check in progress
+
+## Tar Trek compatibility (started 2026-12-05, a Nexus user asked)
+
+- **Game on this PC:** Tar Trek 0.2 + Hotfix 1, Steam build `26960618`, exe dated
+  2026-12-05 02:58, `version.txt` = CL 141370 (2026-11-26), UE 5.7.
+- **Blocker found: the installed UE4SS (d7e7826d) does not start on this build, so no Lua
+  mod loads at all, RR included.** `UE4SS.log` from the 08:10 launch: 87 scan attempts,
+  each failing on `FName::FName(wchar_t*)`, `StaticConstructObject_Internal`,
+  `FUObjectHashTables::Get()` and `GNatives`, ending in `Fatal Error: PS scan timed out`.
+  No RR line in the log. This is not an RR bug; nothing about RR is known yet on Tar Trek.
+- **UE4SS for SN2 (Nexus mods/36) was updated to v4.0.0 on 2026-12-01** for Tar Trek
+  (GitHub `UE4SS-RE/RE-UE4SS` tag `v4.0.0`, `UE4SS_v4.0.0.zip`, 8.4 MB). Its sticky says:
+  delete `UE4SS_Signatures` if present (not present here), then install as usual. No
+  report found either way for Hotfix 1 (2026-12-03); untested until we launch it.
+  `experimental-latest` is `v4.0.0-29-g235d248e` (2026-12-03) if 4.0.0 fails the scan.
+- **Lua API risk looks low:** d7e7826d already had UEHelpers v3, `GetAllPlayers`,
+  TMap/TSet. RR calls `UEHelpers.GetKismetMathLibrary` (main.lua:489, inside `tryGet`);
+  the 4.0.0 notes mention removing a duplicate of it, so check it still resolves.
+  4.0.0 deprecates `LoopAsync` (main.lua:1130) but it still works.
+- **Tests:** `tests/run.py` RESULT: OK on 2026-12-05. lupa was missing from Python 3.12
+  and was reinstalled with `pip install --user lupa`.
+- **Next steps:**
+  1. Bon closes the game. Back up `Win64/ue4ss` + `dwmapi.dll`, install UE4SS v4.0.0
+     (keep `Mods/ResourceRespawn`, `SN2ModSettings*`, `mods.txt`).
+  2. Launch, read `UE4SS.log`: scan passes? RR starts? any Lua error?
+  3. Load `savegame_8`, check each resource class still exists (catalog probe), harvest
+     and wait for a respawn. Tar Trek added a biome (Tar Delta): look for new resource
+     node classes worth supporting.
+  4. If RR works unchanged: update `NEXUS.txt` (requirement UE4SS 4.0.0, "works on Tar
+     Trek") and draft the reply for Bon to post. If not: fix, test, release 2.1.2.
+  - Mod Settings Lite (`../SN2-Mod-Settings`) shares this game folder and needs the same
+    UE4SS check.
 
 - **Released:** v2.1.1 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
   2026-11-05 12:31. Tag `v2.1.1` pushed. Working tree clean.
