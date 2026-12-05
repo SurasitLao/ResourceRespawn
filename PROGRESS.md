@@ -2,15 +2,32 @@
 
 Last updated: 2026-12-05
 
-## Current state: v2.1.1 LIVE on Nexus; **v2.2.0 built and tested, waiting for Bon to upload**
+## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 
-## 2.2.0 (Tar Trek support), prepared 2026-12-05, NOT live yet
+- **Released:** v2.2.0 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
+  2026-12-05 10:18. Bon uploaded and posted everything himself (the Chrome extension was
+  not connected to this Claude profile, and computer-use only gets read access to
+  browsers). Tag `v2.2.0` pushed.
+- **Live page checked by the agent (as a guest, built-in browser):** version 2.2.0; one
+  main file "Resource Respawn 2.2", 21KB, with its description; short description updated;
+  description = `NEXUS.txt` (2.2 section, features list, Tar Trek compatibility, UE4SS
+  4.0.0 requirement line); changelog 2.2.0 with all 6 lines; sticky post "v2.2 is out:
+  ready for Tar Trek!" (the only sticky); replies posted to MamaRosie013 and
+  Fe1eNinamu24; 9 images (the 6 new captures are up). **Not checked:** the zip byte for
+  byte (downloads need a login; the size matches), image captions, and the file
+  requirement on the public page (Bon's screenshot showed UE4SS SN2, min 4.0.0, max
+  Latest).
+- **`NEXUS.txt` mirrors the live description again.**
+- **Worth one real check by Bon:** Resonator a Tar Graphene Deposit and a Troilite Deposit
+  in the Tar Delta (Creative) and watch them come back; those two were only tested with a
+  simulated break.
+- **Waiting on:** co-op reports on Tar Trek (asked Fe1eNinamu24 in the reply), and any
+  sighting of a Rebar Clump.
+- **Command center is at `C:/Users/Bon/Dev/Bon-Dev-Hub`** (`../../Bon-Dev-Hub` from here,
+  not `../`). Its STATUS.md has the 2026-12-05 entry.
 
-- **To release (Bon clicks, see `drafts-2.2.0.txt`):** upload `ResourceRespawn-2.2.0.zip`
-  (repo root, git-ignored, 22,311 bytes, sha256 `b7494edb…414f6`, byte-identical to the
-  repo), paste `NEXUS.txt`, changelog, pinned post, reply. **After Bon confirms it is
-  live:** tag `v2.2.0` + push, set AGENTS.md to v2.2.0, update `../Bon-Dev-Hub/STATUS.md`,
-  delete `drafts-2.2.0.txt`, move this section into History.
+## 2.2.0 (Tar Trek support), released 2026-12-05
+
 - **What changed in code:** `RESOURCES` got `TarGraphene` (`targraphene`) and `RebarClump`
   (`axumrebar`); `AxumCulture` now matches `axumbioprint` (the bare `axum` also caught
   `BP_ResourceDeposit_AxumRebar_C`); new optional `subs = {...}` per entry: Troilite also
@@ -52,7 +69,7 @@ Last updated: 2026-12-05
   idea below should target the loop, not the find.
 - **Nexus images:** `nexus-images/` holds 6 captures (Tar Graphene Deposit, nodes, a
   before / broken / respawned sequence of one node, the Tar Delta Troilite Deposit) with
-  captions in `drafts-2.2.0.txt` [F]. Bon uploads them. No usable shot of loose Tar
+  captions from the release kit (deleted once live). Bon uploaded them 2026-12-05. No usable shot of loose Tar
   Graphene (too dark) and none of Rebar Clump.
 - **Mod Settings Lite:** Bon has a prompt (given in chat 2026-12-05) to hand to the
   `SN2-Mod-Settings` session after this release: test the menu on Tar Trek with RR 2.2.0's
@@ -131,12 +148,10 @@ Last updated: 2026-12-05
   - Patch notes worth knowing: "Scanner Station resource filters and pings are now
     correct, including Axum Bioculture" (re-check the scanner item below), "Feedback
     Resonator now destroys resource nodes".
-- **`NEXUS.txt` is ahead of the live page** (2.2 section, Tar Trek compatibility, UE4SS
-  4.0.0 requirement) until Bon pastes it with the 2.2.0 upload.
 - Mod Settings Lite (`../SN2-Mod-Settings`) shares this game folder: it starts and lists
   RR on UE4SS 4.0.0 (`v0.3.1 ready`), its own Tar Trek check belongs to its repo.
 
-- **Released:** v2.1.1 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
+- **Previous release:** v2.1.1 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
   2026-11-05 12:31. Tag `v2.1.1` pushed. Working tree clean.
 - **Live page verified by the agent:** version 2.1.1; the file is an *update* of the 2.1.0
   one (2.1.0 archived, so Vortex shows an update); the zip matches the repo byte for byte;
@@ -360,7 +375,8 @@ that won't break, and Axum disappears after respawning (solo and co-op).
 
 ## History
 
-- **2.1.1** (2026-11-05): see above.
+- **2.2.0** (2026-12-05): Tar Trek support, see the 2.2.0 section.
+- **2.1.1** (2026-11-05): see "What 2.1.1 changed".
 - **2.1.0** (2026-07-27/28): Troilite respawns (`DeepRootResonatableResource`, found with the
   catalog probe), refill on load (15s grace), nodes keep scale, slider 5s-10min.
 - **2.0.1** (2026-07-19): periodic stutter fixed, batched spawns, stride scales with timer.
