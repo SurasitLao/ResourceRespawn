@@ -31,16 +31,18 @@ Paste NEXUS.txt as it is. The only change is the new "What's new in 2.2.1" block
 4) Reply to Fe1eNinamu24 (their answer of 06 Dec 3:42AM), after 2.2.1 is up
 ==============================================================================
 
-That's exactly what I needed, thanks! 2.2.1 is up now and has a fix for it, the small pieces should show up for your friend right away. I can't test co-op on my own though, so could you two give it another try? And no worries about the curios, I get it now. I'll look into whether they can respawn.
+That's exactly what I needed, thanks! 2.2.1 is up now and has a fix for it, the small pieces should show up for your friend right away. I haven't had time to really play Tar Trek myself yet and I can't test co-op on my own, so it's only had basic testing. Could you two give it another try? And no worries about the curios, I get it now. I'll look into whether they can respawn.
 
 ==============================================================================
 5) Reply to mrnewbieboob (under Bon's reply of 06 Dec 3:27AM), after 2.2.1 is up
 ==============================================================================
 
-2.2.1 is up and fixes that bug! Deposits that sit right next to each other all come back now. Let me know if graphene still acts up for you.
+2.2.1 is up and fixes that bug! Deposits that sit right next to each other all come back now. I haven't had much time to play Tar Trek myself yet, so let me know if graphene still acts up for you.
 
 ==============================================================================
-6) Optional: one line to add at the top of the sticky post
+6) Sticky post: add this at the top (or post it as a new comment)
 ==============================================================================
 
-Update: 2.2.1 fixes deposits that sit right next to each other, and in co-op small pieces should now show up for your friends too.
+Update: 2.2.1 is out. It fixes deposits that sit right next to each other, and in co-op small pieces should now show up for your friends too.
+
+Honest note: I haven't had time to actually play Tar Trek myself yet, so 2.2 and 2.2.1 have only had basic testing on my side. If anything acts up, tell me here and I'll fix it. ♥

@@ -48,7 +48,9 @@ Last updated: 2026-12-06
 - **Release kit:** `ResourceRespawn-2.2.1.zip` in the repo root (git-ignored, 23,788
   bytes, sha256 `4965f772...066220`, rebuilt after the co-op change), `CHANGELOG.md` 2.2.1, `NEXUS.txt` with a "What's
   new in 2.2.1" block, `drafts-2.2.1.txt` (upload fields, changelog lines, two replies,
-  a sticky line). **After Bon uploads:** check the live page, tag `v2.2.1`, AGENTS.md
+  a sticky line). Bon asked (2026-12-06) that the post and replies say he has not had
+  time to play Tar Trek himself, so testing is only basic: that is in the sticky text
+  and both replies. **After Bon uploads:** check the live page, tag `v2.2.1`, AGENTS.md
   "v2.2.0" to "v2.2.1", hub STATUS entry, delete `drafts-2.2.1.txt`, close SUB-5212.
 - **Game folder now:** RR **2.2.1** is deployed in Bon's game (not the released 2.2.0),
   Verbose off, 120 s timer, no RRLab. No save file was written by the tests.
