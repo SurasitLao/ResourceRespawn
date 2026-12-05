@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+
+- Fixed: when two resources of the same kind sat less than a metre apart, only one of
+  them came back. Easy to run into with Tar Graphene Deposits, which grow in tight
+  clusters, but it could happen with any resource
+- Fixed: if you mined only one of such a pair, it never came back while its neighbour
+  was still standing
+
 ## 2.2.0
 
 - Ready for the Tar Trek update (game 0.2.0.1). Tar Trek needs UE4SS 4.0.0: the older

@@ -63,6 +63,9 @@ by hand.
 | p_setresp / p_setall | set native respawn time on matching DAs |
 | p_cnt | one line: standing / flagged actors of class `LAB.AIMCLS` within `LAB.CNTR` m of the player, for a watcher loop |
 | p_pairs | same-class resource actors that share RR's 1 m spot cell (`keyOf`), per class |
+| p_near | every resource actor whose class contains `LAB.AIMCLS` within `LAB.CNTR` m: full position, gathered flag, short id |
+| p_twin | **simulated** break of specific actors chosen by position (`LAB.TWIN = { {X=,Y=,Z=}, ... }`, `LAB.TWINSTEP` 1 = flag, 2 = destroy). Used for the 2.2.1 twin test |
+| p_mind | how close distinct same-class resources sit: buckets of pair distances under 2 m and the closest few |
 | p_snap / p_diff / p_watch2 | snapshot nearby spots, then show what changed / watch one id |
 | p_station | scanner stations in the world and the filter assets |
 

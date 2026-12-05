@@ -1,4 +1,4 @@
--- resource actors of the same class that share RR's 1 m spot cell (floor(coord/100)): RR <= 2.2.0 tracked only one of them
+-- resource actors of the same class that share one 1 m cell (floor(coord/100)): RR <= 2.2.0 tracked only one of them, 2.2.1 keys them apart
 local L = LAB
 local cells, n = {}, 0
 for _, a in ipairs(FindAllOf("UWEWorldPopResourceBaseActor") or {}) do

@@ -2,6 +2,56 @@
 
 Last updated: 2026-12-06
 
+## 2.2.1 READY, NOT RELEASED (2026-12-06). Bon uploads it; the kit is `drafts-2.2.1.txt`
+
+- **What it fixes:** two resources of one class inside the same 1 m cell were tracked as
+  one spot (see "Open after Bon's test" below for the diagnosis). Bon said to go ahead
+  on 2026-12-06 after the cause was confirmed.
+- **The change (`main.lua` only):** new `spotKey()` next to `keyOf()`. Each cell
+  (`cells[cellKey]`) remembers the positions seen in it; the first spot keeps the plain
+  cell key, further ones get `#2`, `#3`. "Same spot" = within `SAME_SPOT` = 10 cm, so a
+  husk and the replacement spawned on it still share a key. The key comes from the
+  remembered list, not from which twins exist in the current scan, so a broken twin does
+  not rename the survivor. All three places that built a key use it (main key, "seen
+  breaking" key, Dev.Trace). `cells` is cleared in client mode and pruned with locCache
+  (a cell with a queued respawn is kept; a dropped cell takes its `watched` / `dyingSeen`
+  entries with it). Version strings are 2.2.1.
+- **Why 10 cm is safe:** spawns use AlwaysSpawn at the recorded coordinates and pickups
+  are restored in place, so a spot never drifts. Measured in game (`p_mind.lua`, 410
+  loaded resources around WetPits and the start area): same-class pairs under 2 m are
+  4 at exactly 0 cm, none between 1 and 30 cm, 53 between 30 cm and 1 m, 112 between 1
+  and 2 m. Closest distinct pair: 30.7 cm (loose Titanium).
+- **Tests: 113** (75 main, 35 catalog, 3 config), `RESULT: OK`. New section 19, 9 checks:
+  both twins broken, nothing stacked afterwards, only A, only B, long absence + reversed
+  actor order, queued twin through a long absence, second twin seen breaking from 100 m,
+  two loose pickups, husk under a standing node. 2.2.0's `main.lua` fails 6 of them.
+  Mutations that each fail a test: `SAME_SPOT` = 1000, never matching a remembered spot,
+  the dying key built with `keyOf`, pruning a cell that has a queued respawn. **Not
+  covered by a test:** dropping `watched` when a cell is pruned, and `cells` memory being
+  released (no way to see inside the mod from the harness).
+- **In game (new Creative world, WetPits, 30 s timer, Verbose, 2026-12-06 04:09-04:13):**
+  the very pair from Bon's test, A (-288114,348220,-43316) and B (-288174,348290,-43326).
+  | what | result |
+  |---|---|
+  | both broken together | 2 `queued`, 2 `respawned`, each at its own coordinates, new ids |
+  | only A broken, B standing | A queued and respawned, B untouched |
+  | both broken again (the respawned ones) | both back again |
+  | 40 s more | still exactly 3 deposits there, nothing stacked |
+  Breaks were **simulated** (`p_twin.lua`: flag gathered, then destroy), because
+  computer-use cannot charge the Resonator. No Lua error, no crash. Log kept at
+  `C:/Users/Bon/AppData/Local/Temp/claude/s/726640608166/scratchpad/UE4SS.221test.log`
+  (temp folder, may be gone).
+- **Known and left alone:** two actors of one class at the exact same position (4 loose
+  Quartz pairs at the start area) are still one spot, as before. Loose pickups respawn
+  natively, so only one of such a stack is restored by the mod.
+- **Release kit:** `ResourceRespawn-2.2.1.zip` in the repo root (git-ignored, 23,361
+  bytes, sha256 `12cfcfd5...519886`), `CHANGELOG.md` 2.2.1, `NEXUS.txt` with a "What's
+  new in 2.2.1" block, `drafts-2.2.1.txt` (upload fields, changelog lines, two replies,
+  a sticky line). **After Bon uploads:** check the live page, tag `v2.2.1`, AGENTS.md
+  "v2.2.0" to "v2.2.1", hub STATUS entry, delete `drafts-2.2.1.txt`, close SUB-5212.
+- **Game folder now:** RR **2.2.1** is deployed in Bon's game (not the released 2.2.0),
+  Verbose off, 120 s timer, no RRLab. No save file was written by the test.
+
 ## Session close, 2026-12-05 (Claude, Windows)
 
 - **Done, and why:** a Nexus user asked whether the mod works on Tar Trek. Found that
@@ -11,9 +61,8 @@ Last updated: 2026-12-06
   the live page, tagged `v2.2.0`, updated the hub STATUS. After release Bon tested the
   Resonator himself: 2 of 3 Tar Graphene Deposits came back.
 - **Open, in order:**
-  1. SUB-5212: the third deposit that did not come back. **Cause confirmed 2026-12-06**
-     (two same-class resources in one 1 m cell share a key). Bon said not to fix yet; a
-     fix means 2.2.1.
+  1. SUB-5212: fixed in 2.2.1 (built and tested 2026-12-06), **waiting for Bon to
+     upload it** (SUB-5216).
   2. Troilite Deposit in the Tar Delta: never broken with a real Resonator.
   3. Co-op on Tar Trek untested; Rebar Clump never seen in the world.
   4. SUB-4514 (scanner station) still In Progress, to re-check on Tar Trek.
@@ -43,12 +92,16 @@ Last updated: 2026-12-06
   Fe1eNinamu24 answered that it works for them and asked about UE4SS. No answer from Bon
   yet. Could be the old UE4SS, the 150 m range, or a twin spot (above); unknown.
 - Bon's two replies and the sticky from 5 Dec are up as posted.
-- **Reply drafts for both comments are in `drafts-2026-12-06.txt`** (repo root, committed).
-  Bon posts them himself; delete the file once they are up. They say the twin-deposit
-  bug is found, promise no date, and ask Fe1eNinamu24 whether the host sees the client's
-  pickup vanish and return.
-  Rewritten once at Bon's request to read like a person typed them: a few casual
-  sentences, no bullet lists. Use that style for comment replies from now on.
+- **Bon posted both replies on 6 Dec (3:26AM and 3:27AM)**, in the short casual style he
+  asked for (a few sentences, no bullet lists; use that for comment replies).
+- **Fe1eNinamu24 answered at 3:42AM:** when the friend picks a piece up, it **does**
+  respawn on the host's screen. So the host's mod notices the client's pickup and
+  restores it; only the client's view is not updated until the area reloads. That fits
+  the reading above (in-place restore is not replicated) and rules out "the host never
+  sees the client's harvest". Still untested here. On the Curios they wrote "I know they
+  are gone because of this mod ... i was just giving a reason for my request, sorry for
+  any missunderstanding"; most likely a slip for "not because of this mod". A reply
+  draft is in `drafts-2.2.1.txt`.
 
 ## Current state: **v2.2.0 LIVE on Nexus** (Tar Trek support), 2026-12-05 10:18
 
@@ -287,7 +340,8 @@ Last updated: 2026-12-06
   (`da97e81a-1b9b-4401-bd15-2ee70c2f932d`), dated the day it's finished. SUB-4458..4513
   Done; the 2.2.0 work is SUB-5207..5210 (Done, 2026-12-05); SUB-5211 = Bon's Resonator
   test, icon and crash findings (Done); **SUB-5212 = the deposit that did not come back
-  (To Do, cause confirmed)**; **SUB-5215 = Fe1eNinamu24's co-op report on Tar Trek and the
+  (Review: fixed in 2.2.1, closes when it is live)**; **SUB-5216 = [Bon] upload 2.2.1
+  (To Do)**; **SUB-5215 = Fe1eNinamu24's co-op report on Tar Trek and the
   Collector Curios request (To Do)**; SUB-4514 (scanner station)
   is still In Progress and has a note to re-check it on Tar Trek. `delegate_task` / `report_step` get blocked by the permission classifier;
   create, comment, update and status changes work.

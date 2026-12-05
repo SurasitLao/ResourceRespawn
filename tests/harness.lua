@@ -926,6 +926,154 @@ world.player = { X = 0, Y = 0, Z = 0 }
 check("the Clamthulu-only Lithium Pearl is still left alone", spawnsAt(15400) == 0, spawnsAt(15400) .. " spawns")
 
 --------------------------------------------------------------------------------
+-- 19. Two nodes of one class inside the same 1m cell are two spots
+--------------------------------------------------------------------------------
+-- Found by Bon with a real Resonator on 2026-12-05: two Tar Graphene Deposits 0.93m apart
+-- (the coordinates below are the real ones) were broken in one blast and only one came
+-- back. Up to 2.2.0 the spot key was the 1m cell, so the pair shared every table entry.
+section("19. twins: two same-class nodes in one 1m cell")
+
+local TW = "BP_ResourceDeposit_TarGraphene_ScanFilterTagged"
+local AX, BX = -288114, -288174            -- both floor to cell -2882
+local function twinWorld()
+    quiesce()
+    world.nodes  = {}
+    world.player = { X = -288150, Y = 348250, Z = -43320 }
+    local A = addNode(TW, AX, 348220, -43316, false)
+    local B = addNode(TW, BX, 348290, -43326, false)
+    tick(3)
+    return A, B
+end
+local function after(fn)                   -- spawns at A and at B caused by fn()
+    local a0, b0 = spawnsAt(AX), spawnsAt(BX)
+    fn()
+    return spawnsAt(AX) - a0, spawnsAt(BX) - b0
+end
+
+local A19, B19 = twinWorld()
+local a19, b19 = after(function()
+    removeNode(A19) removeNode(B19)        -- one blast breaks both
+    tick(2)
+    CLOCK.t = CLOCK.t + 400
+    tick(8)
+end)
+check("both broken in one blast: both come back, one each",
+      a19 == 1 and b19 == 1, string.format("spawns at A=%d, at B=%d", a19, b19))
+a19, b19 = after(function() CLOCK.t = CLOCK.t + 400 tick(8) end)
+check("and nothing is stacked on them afterwards",
+      a19 == 0 and b19 == 0, string.format("extra spawns at A=%d, at B=%d", a19, b19))
+
+A19, B19 = twinWorld()
+a19, b19 = after(function()
+    removeNode(A19)                        -- B keeps standing
+    tick(2)
+    CLOCK.t = CLOCK.t + 400
+    tick(8)
+end)
+check("only A broken while B stands: A comes back, B is left alone",
+      a19 == 1 and b19 == 0, string.format("spawns at A=%d, at B=%d", a19, b19))
+
+A19, B19 = twinWorld()
+a19, b19 = after(function()
+    removeNode(B19)                        -- the other way round
+    tick(2)
+    CLOCK.t = CLOCK.t + 400
+    tick(8)
+end)
+check("only B broken while A stands: B comes back, A is left alone",
+      a19 == 0 and b19 == 1, string.format("spawns at A=%d, at B=%d", a19, b19))
+
+-- The key of a twin must not depend on the order the engine lists the actors in, nor on
+-- the cell having been forgotten in between (the pruner drops cells nobody has been near).
+A19, B19 = twinWorld()
+world.player = { X = 5e8, Y = 5e8, Z = 5e8 }   -- away for a long time: cells are pruned
+for _ = 1, 3 do CLOCK.t = CLOCK.t + 100000 tick(70) end
+world.nodes  = { B19, A19 }                    -- listed the other way round on return
+world.player = { X = -288150, Y = 348250, Z = -43320 }
+tick(3)
+a19, b19 = after(function()
+    removeNode(A19)
+    tick(2)
+    CLOCK.t = CLOCK.t + 400
+    tick(8)
+end)
+check("after a long absence and a reversed actor order: A still comes back at A",
+      a19 == 1 and b19 == 0, string.format("spawns at A=%d, at B=%d", a19, b19))
+
+-- A respawn still queued must keep its key through a long absence. If the cell were
+-- forgotten, the surviving twin would be learned as the first spot, take the queued key
+-- and read as "a node is already there": the broken one would never come back.
+A19, B19 = twinWorld()
+a19, b19 = after(function()
+    removeNode(A19)
+    tick(2)                                    -- A is queued
+    world.player = { X = 5e8, Y = 5e8, Z = 5e8 }
+    for _ = 1, 3 do CLOCK.t = CLOCK.t + 100000 tick(70) end
+    world.player = { X = -288150, Y = 348250, Z = -43320 }
+    tick(8)
+end)
+check("a queued twin survives a long absence: A comes back, B is left alone",
+      a19 == 1 and b19 == 0, string.format("spawns at A=%d, at B=%d", a19, b19))
+
+-- "Seen breaking" is remembered per spot too. From 100m away that is the only thing that
+-- makes a vanished node count as harvested, so the second twin needs its own entry.
+quiesce()
+world.nodes  = {}
+world.player = { X = -288150 + 10000, Y = 348250, Z = -43320 }   -- 100m off
+A19 = addNode(TW, AX, 348220, -43316, false)
+B19 = addNode(TW, BX, 348290, -43326, false)
+tick(3)
+a19, b19 = after(function()
+    B19.bActorIsBeingDestroyed = true          -- the second twin is harvested by someone
+    B19.bHasBeenGathered = true
+    tick()                                     -- seen breaking
+    removeNode(B19)
+    tick()
+    CLOCK.t = CLOCK.t + 400
+    tick(8)
+end)
+check("the second twin seen breaking from 100m away: it comes back, the first is left alone",
+      a19 == 0 and b19 == 1, string.format("spawns at A=%d, at B=%d", a19, b19))
+
+-- Loose pickups are restored in place, one husk per key: the pair must not share one.
+quiesce()
+world.nodes  = {}
+world.player = { X = 0, Y = 0, Z = 0 }
+local q1 = addNode("BP_WorldPopSpawnedQuartz", 1010, 20, 0, false)
+local q2 = addNode("BP_WorldPopSpawnedQuartz", 1070, 60, 0, false)
+tick(3)
+q1.bHasBeenGathered = true
+q2.bHasBeenGathered = true
+tick(2)
+CLOCK.t = CLOCK.t + 400
+tick(8)
+check("two loose pickups in one cell, both picked up: both are restored",
+      q1.bHasBeenGathered == false and q2.bHasBeenGathered == false,
+      string.format("still gathered: q1=%s q2=%s", tostring(q1.bHasBeenGathered), tostring(q2.bHasBeenGathered)))
+
+q1.bHasBeenGathered = true                     -- only one of the pair this time
+tick(2)
+CLOCK.t = CLOCK.t + 400
+tick(8)
+check("one loose pickup of a pair picked up: it is restored although its twin is there",
+      q1.bHasBeenGathered == false, "q1 still gathered")
+
+-- A husk and the replacement spawned on it share one position, so they must still share
+-- one key: the old "do not stack a second node on the spot" behaviour.
+quiesce()
+world.nodes  = {}
+world.player = { X = 0, Y = 0, Z = 0 }
+local h19 = addNode("BP_ResourceDeposit_Titanium", 1500, 0, 0, false)
+tick(2)
+local h19b = addNode("BP_ResourceDeposit_Titanium", 1500, 0, 0, true)   -- husk on the same spot
+local hx0 = spawnsAt(1500)
+tick(2)
+CLOCK.t = CLOCK.t + 400
+tick(8)
+check("a husk under a standing node at the same position is not a second spot",
+      spawnsAt(1500) - hx0 == 0, (spawnsAt(1500) - hx0) .. " spawns")
+
+--------------------------------------------------------------------------------
 section("summary")
 realprint(string.format("  %d passed, %d failed", passes, failures))
 

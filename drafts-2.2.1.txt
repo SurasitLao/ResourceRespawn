@@ -1,0 +1,45 @@
+Release kit for Resource Respawn 2.2.1 (Nexus mods/420), written 2026-12-06.
+Bon uploads and posts all of this himself. Delete this file once 2.2.1 is live.
+
+==============================================================================
+1) File upload
+==============================================================================
+File:         ResourceRespawn-2.2.1.zip   (repo root, 23,361 bytes)
+sha256:       12cfcfd5bd7907d477eb8e7b9bfa56a1899be0eabed86adf36bc40cfae519886
+File name:    Resource Respawn 2.2.1
+File version: 2.2.1          (also set the mod version to 2.2.1)
+Category:     Main file, replacing "Resource Respawn 2.2"
+Requirement:  same as 2.2 (UE4SS - Subnautica 2, min 4.0.0, max Latest)
+File description:
+
+Fixes resources that sit right next to each other: each one comes back now. Needs UE4SS 4.0.0 on Tar Trek.
+
+==============================================================================
+2) Changelog for version 2.2.1 (one line per entry)
+==============================================================================
+Fixed: when two resources of the same kind sat less than a metre apart, only one of them came back. Easy to run into with Tar Graphene Deposits, which grow in tight clusters, but it could happen with any resource
+Fixed: if you mined only one of such a pair, it never came back while its neighbour was still standing
+
+==============================================================================
+3) Description page
+==============================================================================
+Paste NEXUS.txt as it is. The only change is the new "What's new in 2.2.1" block above
+"What's new in 2.2".
+
+==============================================================================
+4) Reply to mrnewbieboob (under Bon's reply of 06 Dec 3:27AM), after 2.2.1 is up
+==============================================================================
+
+2.2.1 is up and fixes that bug! Deposits that sit right next to each other all come back now. Let me know if graphene still acts up for you.
+
+==============================================================================
+5) Reply to Fe1eNinamu24 (their answer of 06 Dec 3:42AM)
+==============================================================================
+
+That's exactly what I needed, thanks! So it does come back, your friend's game just doesn't get told. I'll work on that. And no worries about the curios, I get it now. I'll look into whether they can respawn.
+
+==============================================================================
+6) Optional: one line to add at the top of the sticky post
+==============================================================================
+
+Update: 2.2.1 fixes deposits that sit right next to each other, they all come back now.

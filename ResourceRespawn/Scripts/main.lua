@@ -125,7 +125,7 @@ local function writeRegistration()
         "return {\n",
         '    name = "ResourceRespawn",\n',
         string.format("    display = %q,\n", lang.s("display")),
-        '    version = "2.2.0",\n',
+        '    version = "2.2.1",\n',
         string.format("    description = %q,\n", lang.s("modDescription")),
         "    settings = {\n",
         string.format(
@@ -388,10 +388,51 @@ local function plausible(x, y, z)
     return math.abs(x) > 100 or math.abs(y) > 100 or math.abs(z) > 100
 end
 
--- One key per physical spot. Rounded to 1m; nodes never sit that close together.
+-- The 1m cell a position falls in. On its own this is NOT one key per physical spot:
+-- nodes of one class do sit closer together than that. See spotKey.
 local function keyOf(cn, x, y, z)
     return string.format("%s@%d,%d,%d", cn,
         math.floor(x / 100), math.floor(y / 100), math.floor(z / 100))
+end
+
+-- One key per physical spot.
+--
+-- Up to 2.2.0 the cell above WAS the key, on the assumption that two nodes of one class
+-- never share a cell. They do: Tar Graphene Deposits grow in clusters, and two of them
+-- 0.93m apart (found by Bon with a real Resonator, 2026-12-05) landed in one cell. Every
+-- table in the scan holds one entry per key, so the pair was tracked as a single spot:
+-- break both and one came back, break one and it never came back while its twin stood.
+-- A count at that place found 12 of 419 loaded resources sharing a cell with a twin.
+--
+-- So each cell remembers the positions seen in it. The first spot keeps the plain cell
+-- key and every further one gets "#2", "#3"... The key must not depend on which twins
+-- happen to exist right now (a broken twin is exactly the case that matters), which is
+-- why it comes from this remembered list and not from the order of the current scan.
+--
+-- A husk and the replacement spawned on it sit at the very same position and must share
+-- a key. Spawns use AlwaysSpawn at the recorded coordinates and pickups are restored in
+-- place, so "the same spot" can be read tightly: within SAME_SPOT centimetres.
+local SAME_SPOT  = 10
+local SAME_SPOT2 = SAME_SPOT * SAME_SPOT
+local cells   = {}   -- cell key -> { seen = time, [1] = {x, y, z, key}, [2] = ... }
+local scanNow = 0    -- os.time() of the scan in progress; stamps cells for the pruner
+
+local function spotKey(cn, x, y, z)
+    local base = keyOf(cn, x, y, z)
+    local list = cells[base]
+    if not list then
+        cells[base] = { seen = scanNow, { x = x, y = y, z = z, key = base } }
+        return base
+    end
+    list.seen = scanNow
+    for i = 1, #list do
+        local p = list[i]
+        local dx, dy, dz = x - p.x, y - p.y, z - p.z
+        if dx * dx + dy * dy + dz * dz <= SAME_SPOT2 then return p.key end
+    end
+    local key = base .. "#" .. (#list + 1)
+    list[#list + 1] = { x = x, y = y, z = z, key = key }
+    return key
 end
 
 local function playerPos()
@@ -672,7 +713,7 @@ local function tick()
     if isNetClient() then
         if not clientMode then
             clientMode = true
-            snapshot, pending, watched, dyingSeen = {}, {}, {}, {}
+            snapshot, pending, watched, dyingSeen, cells = {}, {}, {}, {}, {}
             log("joined a co-op game as a client: respawns are handled by the host's copy of the mod")
         end
         return
@@ -686,6 +727,7 @@ local function tick()
     if cfg.DeepScan then pcall(deepScan) end
 
     local now = os.time()
+    scanNow = now
 
     -- cfg.Profile splits the scan into its three phases so a hitch can be attributed to
     -- one of them instead of guessed at. os.clock() is CPU time, which is what we want:
@@ -796,7 +838,9 @@ local function tick()
             local tn = className(a)
             if tn:lower():find(traceSub, 1, true) then
                 traceNow[addr] = {
-                    spot = keyOf(tn, at.x, at.y, at.z), x = at.x, y = at.y, z = at.z,
+                    -- A dying actor can sit at (0,0,0): do not let that into `cells`.
+                    spot = (plausible(at.x, at.y, at.z) and spotKey or keyOf)(tn, at.x, at.y, at.z),
+                    x = at.x, y = at.y, z = at.z,
                     state = string.format("gathered=%s destroyed=%s valid=%s",
                         tostring(gathered), tostring(destroyed), tostring(valid)),
                 }
@@ -813,7 +857,7 @@ local function tick()
         if (destroyed == true or gathered == true) and plausible(at.x, at.y, at.z) then
             local dn = className(a)
             if dn ~= "" and matchSeconds(dn, s.active) then
-                local dk = keyOf(dn, at.x, at.y, at.z)
+                local dk = spotKey(dn, at.x, at.y, at.z)
                 if snapshot[dk] then dyingSeen[dk] = now end
             end
         end
@@ -833,7 +877,7 @@ local function tick()
         local loc = try(rawLoc, a)
         if not loc or not plausible(loc.X, loc.Y, loc.Z) then return end
 
-        local key = keyOf(name, loc.X, loc.Y, loc.Z)
+        local key = spotKey(name, loc.X, loc.Y, loc.Z)
 
         if gathered == true then
             flagged[key] = a
@@ -913,6 +957,26 @@ local function tick()
         local cutoff = now - PRUNE_STALE
         for addr, at in pairs(locCache) do
             if (at.seen or at.t) < cutoff then locCache[addr] = nil end
+        end
+        -- Same for the remembered spots of a cell nobody has been near for a while. A
+        -- cell with a respawn still queued is kept: its key has to mean the same spot
+        -- when the player comes back. With nothing queued the cell is forgotten together
+        -- with whatever still refers to its keys: learned again later, "#2" may name the
+        -- other twin, and a stale `watched` entry would then carry the wrong position.
+        for base, list in pairs(cells) do
+            if list.seen < cutoff then
+                local queued = false
+                for i = 1, #list do
+                    if pending[list[i].key] then queued = true break end
+                end
+                if not queued then
+                    for i = 1, #list do
+                        watched[list[i].key]   = nil
+                        dyingSeen[list[i].key] = nil
+                    end
+                    cells[base] = nil
+                end
+            end
         end
     end
 
@@ -1149,7 +1213,7 @@ end)
 
 local how = hasModSettings and "SN2ModSettings detected — adjust in the in-game menu"
                            or  "using config.lua — SN2ModSettings not found"
-log("ready v2.2.0 (lang=" .. lang.code .. ", " .. how .. ")")
+log("ready v2.2.1 (lang=" .. lang.code .. ", " .. how .. ")")
 
 do  -- report the settings actually in effect, so a stale menu value is never a mystery
     local s = currentSettings()
