@@ -7,7 +7,7 @@ local UEHelpers = require("UEHelpers")
 local DIR = "A:/SteamLibrary/steamapps/common/Subnautica2/Subnautica2/Binaries/Win64/ue4ss/Mods/RRLab/"
 local CMD, OUT = DIR .. "cmd.txt", DIR .. "out.txt"
 
-LAB = {}
+LAB = { DIR = DIR }
 local L = LAB
 
 function L.out(...)

@@ -578,7 +578,7 @@ section("12. config.lua layout")
 local cfgT = package.loaded["config"]
 local RES = { "Titanium", "Copper", "Quartz", "Salt", "WaterSlug", "Lead", "Silver",
               "Sulfur", "Gold", "Lithium", "Atacamite", "Celestine", "ConduitCrystal",
-              "CreatureEnamel", "AxumCulture", "Troilite" }
+              "CreatureEnamel", "TarGraphene", "AxumCulture", "Troilite", "RebarClump" }
 local missing = {}
 for _, k in ipairs(RES) do
     if type(cfgT[k]) ~= "boolean" then missing[#missing + 1] = k end
@@ -825,6 +825,105 @@ CLOCK.t = CLOCK.t + 61
 tick(3)
 check("a load-restored husk that later streams out is not re-harvested",
       spawnsAt(11000) == before17, (spawnsAt(11000) - before17) .. " extra spawns")
+
+--------------------------------------------------------------------------------
+-- 18. Tar Trek: Tar Graphene and Rebar Clump have their own switches
+--------------------------------------------------------------------------------
+-- Tar Trek (0.2) added BP_ResourceDeposit_TarGraphene_C and BP_ResourceDeposit_AxumRebar_C.
+-- 2.1.1 ignored the first and respawned the second under the Axum Bacterial Culture
+-- switch, because its "axum" substring matched "AxumRebar" too.
+section("18. Tar Graphene and Rebar Clump (Tar Trek)")
+
+quiesce()
+writeSaved(15)
+CLOCK.t = CLOCK.t + 60
+tick(2)
+local tg18 = addNode("BP_ResourceDeposit_TarGraphene", 12000, 0, 0, false)
+local rb18 = addNode("BP_ResourceDeposit_AxumRebar", 12200, 0, 0, false)
+tick()                                    -- both seen standing
+tg18.bHasBeenGathered = true
+rb18.bHasBeenGathered = true
+tick()                                    -- seen breaking -> queued
+removeNode(tg18)
+removeNode(rb18)
+tick()
+CLOCK.t = CLOCK.t + 16
+tick(2)
+check("a harvested Tar Graphene deposit respawns", spawnsAt(12000) == 1, spawnsAt(12000) .. " spawns")
+check("a harvested Rebar Clump respawns", spawnsAt(12200) == 1, spawnsAt(12200) .. " spawns")
+
+writeSavedRaw("return { Enabled = true, RespawnSeconds = 15, RebarClump = false }\n")
+CLOCK.t = CLOCK.t + 60                    -- settings TTL: Rebar Clump OFF, Axum still ON
+tick(2)
+local rb18b = addNode("BP_ResourceDeposit_AxumRebar", 12400, 0, 0, false)
+local ax18 = addNode("BP_AxumBioprintCulture_Cage", 12600, 0, 0, false)
+tick()
+rb18b.bHasBeenGathered = true
+ax18.bHasBeenGathered = true
+tick()
+removeNode(rb18b)
+removeNode(ax18)
+tick()
+CLOCK.t = CLOCK.t + 16
+tick(2)
+check("Rebar Clump OFF: it no longer respawns under the Axum switch", spawnsAt(12400) == 0,
+      spawnsAt(12400) .. " spawns")
+check("the Axum culture itself still respawns", spawnsAt(12600) == 1, spawnsAt(12600) .. " spawns")
+writeSaved(15)
+CLOCK.t = CLOCK.t + 60
+tick(2)
+
+-- The Tar Delta's "Troilite Deposit" is BP_ResourceDeposit_Troilite_C, not the
+-- DeepRootResonatableResource class the Troilite switch matched until 2.2 (seen in game
+-- 2026-12-05). Both belong to the one Troilite switch.
+local tr18 = addNode("BP_ResourceDeposit_Troilite", 12800, 0, 0, false)
+tick()
+tr18.bHasBeenGathered = true
+tick()
+removeNode(tr18)
+tick()
+CLOCK.t = CLOCK.t + 16
+tick(2)
+check("a harvested Tar Delta Troilite Deposit respawns", spawnsAt(12800) == 1, spawnsAt(12800) .. " spawns")
+
+-- Every other class seen on the 2026-12-05 Tar Delta tour must fall under a switch, and
+-- the Clamthulu-only pearl must stay out.
+local seen18 = {
+    "BP_ResourceDeposit_TarGraphene_ScanFilterTagged", "BP_ResourceNode_TarGraphene",
+    "BP_WorldPopSpawnedTarGrapheneLoose_Enlarged", "BP_WorldPopSpawnedLithiumLoose",
+    "BP_WorldPopSpawnedAtacamiteLoose", "BP_WorldPopSpawnedSilverLoose",
+    "BP_WorldPopSpawnedGoldLoose", "BP_WorldPopSpawnedSulfurLoose",
+    "BP_WorldPopSpawnedCelestineLoose", "BP_WorldPopSpawnedSaltLoose",
+}
+local missed18 = {}
+world.player = { X = 14000, Y = 0, Z = 0 }   -- every spot below is within 150m of this
+tick(2)
+for i, cn in ipairs(seen18) do
+    local x = 13000 + i * 200
+    local a = addNode(cn, x, 0, 0, false)
+    local static = cn:find("ResourceDeposit", 1, true) or cn:find("ResourceNode", 1, true)
+    tick()
+    a.bHasBeenGathered = true             -- harvested
+    tick()
+    if static then removeNode(a) end      -- a deposit is destroyed, a loose piece stays as a husk
+    tick()
+    CLOCK.t = CLOCK.t + 16
+    tick(2)
+    local back
+    if static then back = spawnsAt(x) >= 1 else back = (a.bHasBeenGathered == false) end
+    if not back then missed18[#missed18 + 1] = cn end
+end
+check("every Tar Delta resource class seen in game is covered", #missed18 == 0, table.concat(missed18, ", "))
+local pearl18 = addNode("BP_ResourceDeposit_LithiumPearl_ClamthuluOnly", 15400, 0, 0, false)
+tick()
+pearl18.bHasBeenGathered = true
+tick()
+removeNode(pearl18)
+tick()
+CLOCK.t = CLOCK.t + 16
+tick(2)
+world.player = { X = 0, Y = 0, Z = 0 }
+check("the Clamthulu-only Lithium Pearl is still left alone", spawnsAt(15400) == 0, spawnsAt(15400) .. " spawns")
 
 --------------------------------------------------------------------------------
 section("summary")

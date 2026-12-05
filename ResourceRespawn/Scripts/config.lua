@@ -45,10 +45,14 @@ return {
     ConduitCrystal = true,
     -- Creature Enamel (node name: NeedleSharkNeedles)
     CreatureEnamel = true,
+    -- Tar Graphene (Tar Delta, added in the Tar Trek update)
+    TarGraphene = true,
     -- Axum Bacterial Culture (only 5 in the game, normally never respawns)
     AxumCulture = true,
     -- Troilite (Mineralized Clinker)
     Troilite = true,
+    -- Rebar Clump (Axum rebar deposits, added in the Tar Trek update)
+    RebarClump = true,
 
     -- Developer / diagnostic options. Leave these alone unless you are chasing a bug.
     -- They sit in a nested table on purpose, so UE4SS Mod Manager does not list them.

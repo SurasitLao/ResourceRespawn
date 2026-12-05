@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.0
+
+- Ready for the Tar Trek update (game 0.2.0.1). Tar Trek needs UE4SS 4.0.0: the older
+  UE4SS build does not start on it, so update UE4SS first
+- New: Tar Graphene respawns. The Tar Delta's new resource comes back in all three forms
+  (big deposits, small nodes, loose pieces) and has its own toggle
+- Troilite Deposits in the Tar Delta now respawn. Tar Trek added a new kind of Troilite
+  deposit that the Troilite toggle did not cover
+- Loose Lithium pieces now respawn under the Lithium toggle. Until now it only covered
+  the deposits
+- New: Rebar Clump has its own toggle. It is new in Tar Trek and would otherwise respawn
+  under the Axum Bacterial Culture toggle
+- Older `config.lua` files and saved menu settings still work. The two new toggles start
+  switched on
+
 ## 2.1.1
 
 - Fixed co-op: a second player no longer sees a duplicate resource node that can't be

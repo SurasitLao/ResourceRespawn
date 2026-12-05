@@ -37,6 +37,7 @@
 | **Celestine** | แหล่ง Strontium ใช้ทำ Tadpole Depth Module Mk.1 |
 | **Conduit Crystal** | ใช้ทำ Bioscanner, Advanced/Entangled Battery อยู่ใต้ Karakorum Power Plant (node ในเกมชื่อ Fulgurite) |
 | **Creature Enamel** | ใช้ทำ Enameled Glass ทุบ Enamel Husk ในรัง Needler (node ในเกมชื่อ NeedleSharkNeedles) |
+| **Tar Graphene** 🆕 *(Tar Trek, มอด 2.2)* | แร่ใหม่โซน Tar Delta ใช้ทำ Graphene Ingot, EMT, Radiothermal Generator มี 3 แบบ: ก้อนใหญ่ (ต้องใช้ Sonic Resonator), node เล็ก (ทุบมือได้), ชิ้นเล็กเก็บได้เลย |
 
 ---
 
@@ -45,7 +46,8 @@
 | ทรัพยากร | คืออะไร / ใช้ทำอะไร |
 |---|---|
 | **Axum Bacterial Culture** | ใช้สร้าง Metal Farm หายากที่สุดในเกม มีแค่ ~5 ชิ้น ปกติไม่ respawn (มอดปลดล็อกให้เกิดใหม่ได้) |
-| **Troilite** ✅ *(ทำได้แล้ว)* | ใช้ทำ Mangalloy Ingot, Entangled Power Cell อยู่โซน Karakorum Metal Farms ปั๊มผ่าน Metal Farm ได้ |
+| **Troilite** ✅ *(ทำได้แล้ว)* | ใช้ทำ Mangalloy Ingot, Entangled Power Cell อยู่โซน Karakorum Metal Farms ปั๊มผ่าน Metal Farm ได้ ตั้งแต่ Tar Trek มี "Troilite Deposit" แบบใหม่ในโซน Tar Delta ด้วย (มอด 2.2 รองรับใต้สวิตช์เดียวกัน) |
+| **Rebar Clump** 🆕 *(Tar Trek, มอด 2.2)* | ก้อนเหล็กเส้นของ Axum (class `BP_ResourceDeposit_AxumRebar`) รู้จากข้อมูลเกม ยังไม่เคยเจอของจริงในโลก มีสวิตช์แยกของตัวเอง |
 
 ---
 
@@ -70,3 +72,5 @@ BP_ResourceDeposit_DeepRootResonatableResource_C
 |---|---|
 | **Metal Salvage** | ของหล่นพื้น (pickup) ไม่ใช่ node ติดที่ |
 | **Lithium Pearl** | ผูกกับสัตว์ Clamthulu — ตั้งใจข้าม (Lithium ธรรมดายังทำงานปกติ) |
+| **Methane Clathrate** 🆕 | ก้อนยกได้ (carryable) สำหรับเครื่อง Resource Crusher ของ Tar Trek ไม่ใช่ node ติดที่ มอดมองไม่เห็นของประเภทนี้ |
+| **Hydraulic Bulb** 🆕 | ได้จากสัตว์ (song star) ไม่ใช่แร่ |

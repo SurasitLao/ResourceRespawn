@@ -33,12 +33,27 @@ with nothing in the hotbar; `cm:God()` on `BP_SN2CheatManager_C` works there. A 
 test from that state: `p_tp` (TPCLS `ResourceNode_Quartz`), `p_look`, then 3-4 LMB hits
 by hand.
 
+**Tar Delta (Tar Trek) notes, 2026-12-05:**
+- Start a **Creative** game from the menu (New Single Player Game, Creative): no oxygen,
+  a full toolbar (Resonator in slot 4), nothing saved unless you save.
+- Tar Delta = `Scorpius_*` goto names. Tar Graphene deposits + nodes: `Sargas_WetPits`
+  (~90 m from the point). Troilite Deposit + loose Tar Graphene: `Farmlands_DryPits`.
+  Loose Lithium: `Farmlands_TridentWreck` (~160 m). Axum culture: `TarLake_AxumPOI`.
+- **Hot reload works on UE4SS 4.0.0:** after `deploy.sh`, run a one-line script
+  `RestartMod("ResourceRespawn")` through `lab.sh`. No game restart.
+- computer-use: quick LMB clicks reach the game (hand-breakable nodes), a held LMB does
+  not charge the Resonator, and number keys do nothing. Use `p_tool` and `p_break`.
+
 ## Scripts
 
 | script | what it does |
 |---|---|
 | p_das | every `UWEWorldPopResourceDA` with its `TimeToRespawnSeconds` |
 | p_das2 | same, plus the display name and the actor class path (`KismetSystemLibrary:Conv_SoftClassReferenceToString`, works on UE4SS 4.0.0) |
+| p_gotos + gotolist.lua | the game's 228 `SN2GotoLocation` assets: list them (`LAB.GOTOFILTER`) or teleport to one (`LAB.GOTO = "Farmlands_DryPits"`). The cheat manager's own `Goto` answers "disabled in this build" |
+| p_seen | every resource actor class seen so far this session, with one location each (run after each teleport) |
+| p_tool | list the toolbar and equip the tool whose class contains `LAB.TOOL` (number keys sent by computer-use never reach the game) |
+| p_break | **simulated** harvest for Resonator deposits: step 1 flags the actor gathered, step 2 (a scan later) destroys it. Tests RR's side only |
 | p_look | turn the camera to the nearest standing resource of class `LAB.AIMCLS`, so a real LMB hit (computer-use `left_mouse_down`/`up`, no mouse move) breaks it |
 | p_sub2 / p_state | `UWEWorldPopSubsystem` maps: gather states, respawn timers, pending |
 | p_hist / p_dbg | loaded resource actors by class, and the nearest ones |

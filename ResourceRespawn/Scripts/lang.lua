@@ -49,8 +49,10 @@ strings.en = {
         Celestine      = { title = "Celestine",       desc = "Source of Strontium; used for the Tadpole Depth Module Mk.1." },
         ConduitCrystal = { title = "Conduit Crystal", desc = "Bioscanner and Advanced/Entangled Battery. Found below the Karakorum Power Plant." },
         CreatureEnamel = { title = "Creature Enamel", desc = "Enameled Glass. Break Enamel Husks inside the Needler nest." },
+        TarGraphene    = { title = "Tar Graphene",    desc = "Deposits, nodes and loose pieces in the Tar Delta. Used for Graphene ingot, the EMT and the Radiothermal Generator." },
         AxumCulture    = { title = "Axum Bacterial Culture", desc = "Builds the Metal Farm. Rarest resource: only ~5 exist and never respawn (this mod overrides that)." },
         Troilite       = { title = "Troilite",        desc = "Mineralized Clinker deposits, broken with the Resonator. Used for Mangalloy ingot and Entangled Power Cell; found at Karakorum Metal Farms." },
+        RebarClump     = { title = "Rebar Clump",     desc = "Axum rebar deposits, new in the Tar Trek update. Before 2.2 they shared the Axum Bacterial Culture switch." },
     },
 }
 

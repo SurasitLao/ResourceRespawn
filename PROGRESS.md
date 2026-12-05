@@ -2,7 +2,48 @@
 
 Last updated: 2026-12-05
 
-## Current state: v2.1.1 LIVE on Nexus; game updated to Tar Trek, compatibility check in progress
+## Current state: v2.1.1 LIVE on Nexus; **v2.2.0 built and tested, waiting for Bon to upload**
+
+## 2.2.0 (Tar Trek support), prepared 2026-12-05, NOT live yet
+
+- **To release (Bon clicks, see `drafts-2.2.0.txt`):** upload `ResourceRespawn-2.2.0.zip`
+  (repo root, git-ignored, 22,311 bytes, sha256 `b7494edb…414f6`, byte-identical to the
+  repo), paste `NEXUS.txt`, changelog, pinned post, reply. **After Bon confirms it is
+  live:** tag `v2.2.0` + push, set AGENTS.md to v2.2.0, update `../Bon-Dev-Hub/STATUS.md`,
+  delete `drafts-2.2.0.txt`, move this section into History.
+- **What changed in code:** `RESOURCES` got `TarGraphene` (`targraphene`) and `RebarClump`
+  (`axumrebar`); `AxumCulture` now matches `axumbioprint` (the bare `axum` also caught
+  `BP_ResourceDeposit_AxumRebar_C`); new optional `subs = {...}` per entry: Troilite also
+  matches `troilite` (`BP_ResourceDeposit_Troilite_C`, the Tar Delta's "Troilite Deposit"),
+  Lithium also matches `lithiumloose` (`BP_WorldPopSpawnedLithiumLoose_C`; loose Lithium
+  was never covered before, `lithium_` does not reach it). `settings:` log counts
+  resources, not substrings (now 18). config.lua / lang.lua got the two new toggles
+  (default on; missing keys in an old config or saved menu file fall back to on).
+- **Tests:** 103 (`tests/run.py`: 65 main, 35 catalog, 3 config). New section 18 covers
+  the four changes; four mutations (drop `lithiumloose`, `lithium_`→`lithium`, drop
+  `troilite`, `axumbioprint`→`axum`) each fail a test.
+- **Verified in game (Creative world, Tar Delta, RR 2.2.0 hot-reloaded, 30 s timer):**
+  | what | harvest | result |
+  |---|---|---|
+  | `BP_ResourceNode_TarGraphene_C` | real LMB hits | queued, respawned, prompt back |
+  | `BP_WorldPopSpawnedTarGrapheneLoose_Enlarged_C` | real `PickupActor` | queued, restored in place |
+  | `BP_ResourceDeposit_TarGraphene_ScanFilterTagged_C` | **simulated** (`p_break`) | queued, respawned, one actor on the spot |
+  | `BP_ResourceDeposit_Troilite_C` | **simulated** (`p_break`) | queued, respawned, "Troilite Deposit" prompt back |
+  | `BP_WorldPopSpawnedLithiumLoose_C` | real `PickupActor` | queued via refill-on-load, restored |
+  No Lua error in the log. The two Resonator deposits could not be broken for real:
+  computer-use cannot hold LMB to charge the Resonator. **Worth one real check by Bon:**
+  in Creative, Resonator a Tar Graphene Deposit and a Troilite Deposit in the Tar Delta
+  and watch them come back.
+- **Not verified:** Rebar Clump (class known only from `DA_WPResource_AxumRebarClump_Large`;
+  not found at 15 goto points incl. all Tar Delta ones), co-op on Tar Trek, Axum culture
+  under the stricter `axumbioprint` match in game (unit-tested; the class name
+  `BP_AxumBioprintCulture_Cage_C` was seen at `TarLake_AxumPOI`).
+- **Every resource class seen on the Tar Delta tour (37)** is listed in section 18 of
+  `tests/harness.lua` or matched by an older substring. Unsupported on purpose:
+  `BP_CherimoyaRotsac_Cage_C` (fruit), `BP_ResourceDeposit_LithiumPearl_ClamthuluOnly_C`.
+- **Game folder now:** UE4SS 4.0.0, RR 2.2.0 (= repo), saved menu settings back to 120 s,
+  no RRLab. The Creative test world was never saved.
+
 
 ## Tar Trek compatibility (started 2026-12-05, a Nexus user asked)
 
@@ -58,8 +99,9 @@ Last updated: 2026-12-05
     (`sub = "targraphene"`) should cover it. Breakable + resonatable. Lives in the Tar
     Delta (on Great Jaws and dead shells); patch notes say "Great Jaw resources respawn"
     natively. Not in the world-pop DA list, so placed by PCG (`BP_PCG_TarGraphene`). Not
-    seen in the world yet: needs a trip to the Tar Delta (location unknown from the
-    lifepod; nothing with tar/greatjaw in the loaded actors there).
+    seen from the lifepod; found later the same day in the Tar Delta, see the 2.2.0
+    section. The DA list is NOT the full list of resource classes: the Tar Delta's
+    Troilite Deposit, loose Tar Graphene, loose Lithium/Silver/Gold/... have no DA.
   - **Rebar Clump (new):** `BP_ResourceDeposit_AxumRebar_C` (`DA_WPResource_AxumRebarClump_Large`,
     resonatable). RR's `axum` substring already matches it, so today it respawns under
     the **Axum Bacterial Culture** toggle. Give it its own entry (and make the Axum match
@@ -73,18 +115,10 @@ Last updated: 2026-12-05
   - Patch notes worth knowing: "Scanner Station resource filters and pings are now
     correct, including Axum Bioculture" (re-check the scanner item below), "Feedback
     Resonator now destroys resource nodes".
-- **`NEXUS.txt` is now ahead of the live page** (Compatibility: works on Tar Trek 0.2.0.1;
-  Requirements: UE4SS 4.0.0 or newer). Bon pastes it and posts the reply; no upload needed.
-- **Next steps:**
-  1. ~~Install UE4SS v4.0.0~~ done.
-  2. ~~Launch, read `UE4SS.log`~~ done, startup is clean.
-  3. ~~In-world test~~ done for Quartz (above). Left from the original list: load `savegame_8`, check each resource class still exists (catalog probe), harvest
-     and wait for a respawn. Tar Trek added a biome (Tar Delta): look for new resource
-     node classes worth supporting.
-  4. If RR works unchanged: update `NEXUS.txt` (requirement UE4SS 4.0.0, "works on Tar
-     Trek") and draft the reply for Bon to post. If not: fix, test, release 2.1.2.
-  - Mod Settings Lite (`../SN2-Mod-Settings`) shares this game folder and needs the same
-    UE4SS check.
+- **`NEXUS.txt` is ahead of the live page** (2.2 section, Tar Trek compatibility, UE4SS
+  4.0.0 requirement) until Bon pastes it with the 2.2.0 upload.
+- Mod Settings Lite (`../SN2-Mod-Settings`) shares this game folder: it starts and lists
+  RR on UE4SS 4.0.0 (`v0.3.1 ready`), its own Tar Trek check belongs to its repo.
 
 - **Released:** v2.1.1 on [Nexus mods/420](https://www.nexusmods.com/subnautica2/mods/420),
   2026-11-05 12:31. Tag `v2.1.1` pushed. Working tree clean.

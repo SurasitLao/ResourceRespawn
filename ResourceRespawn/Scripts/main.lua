@@ -46,6 +46,7 @@ math.randomseed(os.time())
 -- ===== Resource map =====
 -- key   = menu/config id (also the localization key in lang.lua)
 -- sub   = substring matched against the actor class name (case-insensitive)
+-- subs  = optional list of further substrings for the same toggle
 -- group = rarity label, kept only for ordering/reference (not used for timing)
 -- supported = false -> listed in the menu for awareness but never acts
 local RESOURCES = {
@@ -60,20 +61,29 @@ local RESOURCES = {
     { key = "Silver",    sub = "silver",    group = "Medium" },
     { key = "Sulfur",    sub = "sulfur",    group = "Medium" },
     { key = "Gold",      sub = "gold",      group = "Medium" },
-    { key = "Lithium",   sub = "lithium_",  group = "Medium" },  -- "lithium_" skips LithiumPearl (Clamthulu)
+    -- "lithium_" skips LithiumPearl (Clamthulu). Tar Trek's loose pieces are
+    -- BP_WorldPopSpawnedLithiumLoose_C, which "lithium_" does not reach.
+    { key = "Lithium",   sub = "lithium_", subs = { "lithiumloose" }, group = "Medium" },
     -- Rare
     { key = "Atacamite",      sub = "atacamite",   group = "Rare" },
     { key = "Celestine",      sub = "celestine",   group = "Rare" },
     { key = "ConduitCrystal", sub = "fulgurite",   group = "Rare" },  -- node class is "Fulgurite"
     { key = "CreatureEnamel", sub = "needleshark", group = "Rare" },  -- node class is "NeedleSharkNeedles"
+    -- Tar Trek (0.2): BP_ResourceDeposit_TarGraphene_C, in the Tar Delta.
+    { key = "TarGraphene",    sub = "targraphene", group = "Rare" },
     -- Special (finite resources that normally never respawn)
-    { key = "AxumCulture", sub = "axum",     group = "Special" },  -- node class is "AxumBioprintCulture_Cage"
+    -- "axumbioprint", not "axum": Tar Trek added BP_ResourceDeposit_AxumRebar_C (Rebar
+    -- Clump), which the bare "axum" also matched, so it respawned under this toggle.
+    { key = "AxumCulture", sub = "axumbioprint", group = "Special" },  -- node class is "BP_AxumBioprintCulture_Cage_C"
+    { key = "RebarClump",  sub = "axumrebar",    group = "Special" },  -- Tar Trek: BP_ResourceDeposit_AxumRebar_C
     -- Troilite's "Mineralized Clinker" is BP_ResourceDeposit_DeepRootResonatableResource_C
     -- (identified with the catalog probe, 2026-07-26): a real world-pop resource with
     -- bHasBeenGathered. The old "it is a StaticMeshActor, cannot be reset" note was wrong
     -- (or predates a game update). If the game reuses this class for other deep
     -- resonatable deposits, those respawn under this toggle too.
-    { key = "Troilite",    sub = "deeprootresonatable", group = "Special" },
+    -- Tar Trek (0.2) added a second one in the Tar Delta: BP_ResourceDeposit_Troilite_C
+    -- ("Troilite Deposit"), seen in game 2026-12-05.
+    { key = "Troilite",    sub = "deeprootresonatable", subs = { "troilite" }, group = "Special" },
 }
 
 -- Prefix used to make resource toggles look like sub-items of their group slider.
@@ -115,7 +125,7 @@ local function writeRegistration()
         "return {\n",
         '    name = "ResourceRespawn",\n',
         string.format("    display = %q,\n", lang.s("display")),
-        '    version = "2.1.1",\n',
+        '    version = "2.2.0",\n',
         string.format("    description = %q,\n", lang.s("modDescription")),
         "    settings = {\n",
         string.format(
@@ -207,11 +217,16 @@ local function currentSettings()
     -- Build the list of enabled resources, all sharing the global respawn time.
     -- Unsupported entries (supported == false) are listed in the menu only and never act.
     local active = {}
+    local count = 0   -- enabled resources; `active` can hold several substrings for one
     if enabled then
         for _, r in ipairs(RESOURCES) do
             if r.supported ~= false then
                 if pick(r.key, cfgResource(r.key)) then
+                    count = count + 1
                     active[#active + 1] = { sub = r.sub, seconds = seconds }
+                    for _, extra in ipairs(r.subs or {}) do
+                        active[#active + 1] = { sub = extra, seconds = seconds }
+                    end
                 end
             end
         end
@@ -220,7 +235,7 @@ local function currentSettings()
     local debug  = pick("DebugListNames", cfg.DebugListNames)
     local refill = pick("RefillOnLoad", cfg.RefillOnLoad ~= false)
 
-    settingsCache = { enabled = enabled, active = active, debug = debug,
+    settingsCache = { enabled = enabled, active = active, count = count, debug = debug,
                       refillOnLoad = refill,
                       seconds = seconds, fromMenu = saved ~= nil }
     settingsAt = now
@@ -1134,7 +1149,7 @@ end)
 
 local how = hasModSettings and "SN2ModSettings detected — adjust in the in-game menu"
                            or  "using config.lua — SN2ModSettings not found"
-log("ready v2.1.1 (lang=" .. lang.code .. ", " .. how .. ")")
+log("ready v2.2.0 (lang=" .. lang.code .. ", " .. how .. ")")
 
 do  -- report the settings actually in effect, so a stale menu value is never a mystery
     local s = currentSettings()
@@ -1142,5 +1157,5 @@ do  -- report the settings actually in effect, so a stale menu value is never a 
         "settings: enabled=%s  respawn=%ds  (%s)  resources=%d  scan=every %.0fs",
         tostring(s.enabled), s.seconds,
         s.fromMenu and "from the in-game menu" or "from config.lua",
-        #s.active, scanStride(s) * (cfg.CheckIntervalMs or 5000) / 1000))
+        s.count or #s.active, scanStride(s) * (cfg.CheckIntervalMs or 5000) / 1000))
 end

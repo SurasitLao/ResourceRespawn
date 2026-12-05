@@ -53,12 +53,24 @@ session (or before the mod was installed) come back ~15s after you get near them
 of waiting the full timer again on every login. Supported resources:
 
 Titanium, Copper, Quartz, Salt, Water Slug, Lead, Silver, Sulfur, Gold, Lithium,
-Atacamite, Celestine, Conduit Crystal, Creature Enamel, Axum Bacterial Culture, Troilite.
+Atacamite, Celestine, Conduit Crystal, Creature Enamel, Tar Graphene, Axum Bacterial
+Culture, Troilite, Rebar Clump.
 
 > Some node class names differ from the item they yield: Conduit Crystal node =
 > `Fulgurite`, Creature Enamel node = `NeedleSharkNeedles`, Axum = `AxumBioprintCulture_Cage`,
 > Troilite's Mineralized Clinker = `DeepRootResonatableResource`.
 > Lithium is matched as `lithium_` to skip the Clamthulu-only "Lithium Pearl".
+>
+> Tar Trek (0.2) classes, seen in game 2026-12-05: Tar Graphene =
+> `BP_ResourceDeposit_TarGraphene[_ScanFilterTagged]`, `BP_ResourceNode_TarGraphene`,
+> `BP_WorldPopSpawnedTarGrapheneLoose_Enlarged`; the Tar Delta's Troilite Deposit =
+> `BP_ResourceDeposit_Troilite` (second substring of the Troilite toggle); loose Lithium =
+> `BP_WorldPopSpawnedLithiumLoose` (second substring of the Lithium toggle). Rebar Clump =
+> `BP_ResourceDeposit_AxumRebar` (from the game's data, not seen in the world yet), which
+> is why Axum is matched as `axumbioprint` and no longer as `axum`.
+
+Requires UE4SS 4.0.0 or newer on Tar Trek: the older build (d7e7826d) fails its startup
+scan on game 0.2 and loads no mods at all.
 
 ## Known limitations
 

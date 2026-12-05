@@ -86,8 +86,8 @@ def check_mod_manager_view() -> int:
 
     expected = {"Enabled", "RespawnSeconds", "RefillOnLoad", "Titanium", "Copper", "Quartz",
                 "Salt", "WaterSlug", "Lead", "Silver", "Sulfur", "Gold", "Lithium",
-                "Atacamite", "Celestine", "ConduitCrystal", "CreatureEnamel", "AxumCulture",
-                "Troilite"}
+                "Atacamite", "Celestine", "ConduitCrystal", "CreatureEnamel", "TarGraphene", "AxumCulture",
+                "Troilite", "RebarClump"}
     failures = 0
 
     def check(name, ok, detail=""):
