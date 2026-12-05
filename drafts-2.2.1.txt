@@ -31,7 +31,7 @@ Paste NEXUS.txt as it is. The only change is the new "What's new in 2.2.1" block
 4) Reply to Fe1eNinamu24 (their answer of 06 Dec 3:42AM), after 2.2.1 is up
 ==============================================================================
 
-That's exactly what I needed, thanks! 2.2.1 is up now and has a fix for it, the small pieces should show up for your friend right away. I haven't had time to really play Tar Trek myself yet and I can't test co-op on my own, so it's only had basic testing. Could you two give it another try? And no worries about the curios, I get it now. I'll look into whether they can respawn.
+Ah good to know, thanks for checking! 2.2.1 is up now and has a fix for it, the small pieces should show up for your friend right away. I haven't had time to really play Tar Trek myself yet and I can't test co-op on my own, so it's only had basic testing. Could you two give it another try? And no worries about the curios, I get it now. I'll look into whether they can respawn.
 
 ==============================================================================
 5) Reply to mrnewbieboob (under Bon's reply of 06 Dec 3:27AM), after 2.2.1 is up
